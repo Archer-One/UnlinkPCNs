@@ -4,6 +4,12 @@ This package contains the UnlinkPCN prototype, an AMHL-ECDSA (Fig. 5) baseline, 
 
 **Payment experiments use Tor for anonymous communication by default.** Messages marked anonymous by the protocol go through Tor SOCKS to v3 onion services; public messages use direct TLS/TCP. Payment timers include actual computation and message delivery. Tor delivery failures are reported as errors.
 
+## Anonymous reviewer access
+
+The published anonymous code artifact is available at [UnlinkPCNs-9FAF](https://anonymous.4open.science/r/UnlinkPCNs-9FAF/README.md).
+
+The benchmark's Tor mode measures computation and actual network delivery during each payment. `analysis/summarize_live.py` aggregates the recorded timers; it does not estimate Tor latency by adding a calibration term to TCP timings. Direct-TCP diagnostics are a separate optional mode. This source release provides the drivers and analysis workflow; the full path/batch raw datasets are not bundled in the repository. See `VALIDATION.md` for the measurements retained with this release.
+
 ## Directory layout
 
 | Path | Purpose |

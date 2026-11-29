@@ -14,8 +14,8 @@ The Tor validation used fresh client/server instances and an existing local upst
 
 ## Scope
 
-The complete 1,200-payment path sweep and 840-payment batch sweep over Tor have not been run for this package. The plotting pipeline requires those full datasets. Platform validation was performed on macOS only.
+This source release does not bundle complete raw Tor records for the 1,200-payment path sweep or the 840-payment batch sweep. The completed checks listed above establish live-Tor operation of the executable package, but do not supply those full benchmark datasets. The plotting pipeline requires both complete datasets. This inventory describes the records included with this release; it is not a claim about experiments stored elsewhere. Platform validation was performed on macOS only.
 
 The revised initiation/closure rules are not all integrated into the executable protocol. The finite timing checks in `analysis/check_timing.py` validate model inequalities and gate examples; they are not a production validation or security proof.
 
-Generated credentials, onion identities, runtime configurations, dependencies, native binaries and build caches are excluded from the source archive. The repository history has not been committed or published by this task.
+Generated credentials, onion identities, runtime configurations, dependencies, native binaries and build caches are excluded from the source archive. The code is published through the [anonymous reviewer repository](https://anonymous.4open.science/r/UnlinkPCNs-9FAF/README.md).
