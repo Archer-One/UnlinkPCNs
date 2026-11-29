@@ -1,0 +1,12 @@
+[package]
+name="bp-pp-bn254"
+version="0.1.0"
+edition="2021"
+license="MIT"
+[dependencies]
+ark-bn254="=0.4.0"
+ark-ec="=0.4.2"
+ark-ff="=0.4.2"
+ark-serialize="=0.4.2"
+merlin="=3.0.0"
+rand="=0.8.5"

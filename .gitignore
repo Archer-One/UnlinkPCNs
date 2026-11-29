@@ -1,0 +1,14 @@
+.venv/
+__pycache__/
+node_modules/
+target/
+*.node
+benchmark/certs/
+benchmark/tor-client/
+benchmark/tor-server/
+benchmark/*.torrc
+results/
+analysis/regenerated/
+historical/regenerated/
+.npm-cache/
+*.log
