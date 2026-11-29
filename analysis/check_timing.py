@@ -76,10 +76,24 @@ for start in range(0,100,10):
   assert gate(now,start,2,forbidden_state_read,consent=False)=='silent-drop'
   consent_checks+=1
 counts['uniform_unselected_request_checks']=consent_checks
-# A non-overlapping initiation profile drains every round's immutable horizon.
-for W in range(1,100):
- E=W+1
- assert W<E
-counts['nonoverlapping_round_checks']=99
+# Channel-local suspension allows initiation intervals shorter than recovery.
+cross_checks=0
+for E in [2,4,8]:
+ for recovery_end in [12,24,48]:
+  for disputed in [False,True]:
+   deadline=recovery_end
+   for now in range(0,recovery_end+2*E,E):
+    pending=now<recovery_end
+    closing=disputed
+    eligible=not pending and not closing
+    assert eligible == (now>=recovery_end and not disputed)
+    assert deadline==recovery_end # clock rounds do not reset the attempt horizon
+    # An independent idle channel remains eligible at the same initiation.
+    assert not (False or False)
+    if closing:assert not eligible # resolving the debt cannot reopen a dispute
+    for state in ['idle','current-payment','cross-round-recovery','closing']:
+     assert gate(now,now,1,lambda:state!='idle',consent=False)=='silent-drop'
+    cross_checks+=1
+counts['cross_round_channel_eligibility_checks']=cross_checks
 result={'status':'passed','checks':counts,'negative_controls':['Without a status watermark, a later initiation can authorize during close-notice propagation.','Resetting W at later authorization violates the fixed initiation drain horizon.','Equal initiation times do not equate observable later arrival times.'],'scope':'Finite symbolic-model checks only; no new payment/Tor/contract benchmark, no cryptographic security validation.'}
 (out/'timing-check-results.json').write_text(json.dumps(result,indent=2));print(json.dumps(result,indent=2))

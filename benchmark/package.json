@@ -1,7 +1,7 @@
 {
   "name": "unlinkpcn-bp-plus-plus-preview",
   "version": "1.0.0",
-  "description": "UnlinkPCN and AMHL-ECDSA Fig.5 serial benchmark with native cryptographic operations",
+  "description": "UnlinkPCN and AMHL-ECDSA Fig.5 benchmark with native cryptographic operations",
   "scripts": {
     "build:native": "python3 build-native.py",
     "prepare:certs": "python3 prepare-certs.py",
@@ -10,8 +10,7 @@
     "benchmark:path": "node run-even.cjs",
     "benchmark:batch": "node run-batch.cjs",
     "gas:unlink": "node receiving-gas.cjs",
-    "gas:amhl": "node gas-final-ecdsa.cjs",
-    "calibrate": "node run-calibration.cjs"
+    "gas:amhl": "node gas-final-ecdsa.cjs"
   },
   "type": "commonjs",
   "dependencies": {

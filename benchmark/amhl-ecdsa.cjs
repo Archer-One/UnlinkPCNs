@@ -55,7 +55,7 @@ async function payment(f,transport){
  const ys=Array.from({length:n},()=>rand()),Y=[],prefix=[];let sum=0n;
  for(let i=0;i<n;i++){sum=mod(sum+ys[i]);prefix.push(sum);Y.push(mul(G,sum));}
  const states=[];
- // Sequential Setup with explicit verification acknowledgement (deployment variant).
+ // Setup with explicit verification acknowledgement.
  for(let j=0;j<n;j++){
   const i=j+1;
   if(i<n){const ctx=pack(sid,u(i)),proof=proveKnowledge(prefix[i],Y[i],ctx);

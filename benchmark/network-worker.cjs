@@ -37,7 +37,7 @@ parentPort.on('message',async m=>{try{
   // Preserve distinct sender->receiver streams. Reverse anonymous responses use
   // a separately pre-established stream, so receiving authentication is explicit.
   if(m.protocol==='unlink')pairs.push([m.k+1,0,true]);
-  for(const [a,b,an]of pairs){let ok=false;for(let attempt=0;attempt<3;attempt++){try{await connect(a,b,an,!an||m.protocol==='unlink');if(!an)await connect(b,a,an,true);ok=true;break;}catch(e){parentPort.postMessage({type:'connection-retry',src:a,dst:b,anon:an,attempt,error:e.message});}}if(!ok)throw Error('cannot establish stream '+a+' -> '+b);}
+  for(const [a,b,anonymous]of pairs){const an=anonymous&&!m.directOnly;let ok=false;for(let attempt=0;attempt<3;attempt++){try{await connect(a,b,an,!an||m.protocol==='unlink');if(!an)await connect(b,a,an,true);ok=true;break;}catch(e){parentPort.postMessage({type:'connection-retry',src:a,dst:b,anon:an,attempt,error:e.message});}}if(!ok)throw Error('cannot establish stream '+a+' -> '+b);}
   parentPort.postMessage({id:m.id,ready:true});
  }else if(m.type==='reply'){
   const s=receivedSockets.get(m.replyTo);if(!s||s.destroyed)throw Error('reply stream unavailable');receivedSockets.delete(m.replyTo);

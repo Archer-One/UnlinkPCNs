@@ -3,7 +3,7 @@ const path = require('node:path');
 const c = require('./crypto.cjs');
 const u = require('./unlink-network.cjs');
 const a = require('./amhl-ecdsa.cjs');
-const {Transport} = require('./transport-tcp.cjs');
+const {Transport} = require('./transport.cjs');
 const k = Number(process.argv[2] || 2);
 const mode = process.argv[3] || 'tor';
 if(!['tor','tcp'].includes(mode)) throw Error('Expected tor or tcp');
