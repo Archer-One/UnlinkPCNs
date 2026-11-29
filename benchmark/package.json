@@ -6,6 +6,8 @@
     "build:native": "python3 build-native.py",
     "prepare:certs": "python3 prepare-certs.py",
     "test": "node check-bp.cjs",
+    "test:lifecycle": "node check-lifecycle.cjs",
+    "test:settlement": "node check-versioned-settlement.cjs",
     "smoke": "node smoke.cjs",
     "benchmark:path": "node run-even.cjs",
     "benchmark:batch": "node run-batch.cjs",

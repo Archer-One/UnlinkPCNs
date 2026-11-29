@@ -1,0 +1,84 @@
+{
+  "schema": "unlinkpcn-lifecycle-validation-v1",
+  "generated_at": "2026-11-29T15:40:57.753Z",
+  "environment": {
+    "node": "v24.22.3",
+    "platform": "darwin",
+    "arch": "arm64"
+  },
+  "source_sha256": {
+    "benchmark/lifecycle.cjs": "37a17ffa991f7cb2f2736b0679294f1193ea657e4cfbbb94d150febe96e90d12",
+    "benchmark/check-lifecycle.cjs": "addad936ab047795bb4ac6791932568603f4f1d6ee6709dfe6b47d62f87597b4",
+    "benchmark/unlink-network.cjs": "0812ef70b153fee10a1783849766abe216dfd6d95ee64cf6f2d5b941ae737011",
+    "benchmark/crypto.cjs": "aef7245dbc208aeb193b2988eec12b3b1d8d4f1df7bb5145b23cba697ee0a98d",
+    "benchmark/crypto-or.cjs": "5d19f63022c64fe18a2b6e4126db2b0bc14631b860d40bc10229be6f67637c91",
+    "benchmark/schedule.cjs": "47f4d9826a14c64ab624653aa03007d2134941f35bf80ecec01dd858272dd3ca"
+  },
+  "status": "passed",
+  "scope": "Executable lifecycle and actual native cryptographic payment-path correctness checks",
+  "adapters": {
+    "clock": "local deterministic logical clock",
+    "ledger": "local deterministic in-memory ledger",
+    "status_monitor": "explicit local watermark delivery",
+    "transport": "in-memory authenticated-message harness"
+  },
+  "cryptography": {
+    "implementation": "benchmark/crypto.cjs with native.node BP++/BN254 operations and the existing ECDSA signature path",
+    "range_proof_path_executed": true,
+    "proof_bytes": 1162
+  },
+  "counts": {
+    "native_payments_completed": 7,
+    "native_rollbacks": 1,
+    "native_late_cash_rejections": 2,
+    "withheld_release_messages": 3,
+    "public_edges_exercised": 3,
+    "payer_locks_exercised": 1
+  },
+  "checks": [
+    {
+      "name": "unauthorized and out-of-window requests never read balances, pending or dispute state",
+      "passed": true
+    },
+    {
+      "name": "fixed private round consent and status watermark precede actual native payment",
+      "passed": true
+    },
+    {
+      "name": "an admitted channel or payer identity cannot be substituted for the native fixture",
+      "passed": true
+    },
+    {
+      "name": "native pending operation blocks later rounds while an independent channel completes",
+      "passed": true
+    },
+    {
+      "name": "native rollback retains the preparation horizon and consumes the attempted version",
+      "passed": true
+    },
+    {
+      "name": "close preserves an in-flight native attempt but permanently stops new rounds",
+      "passed": true
+    },
+    {
+      "name": "close-before-notice is rejected by the initiation watermark",
+      "passed": true
+    },
+    {
+      "name": "native resumed or delivered Cash after expiry cannot credit the recipient",
+      "passed": true
+    },
+    {
+      "name": "native multi-hop withheld releases and payer final-signature withholding recover from local ledger evidence",
+      "passed": true
+    }
+  ],
+  "limitations": [
+    "No Tor or real network is used in this validation; existing measurement datasets are unchanged.",
+    "The clock, monitoring, inclusion and notification bounds are assumptions of the local adapters, not measured deployment guarantees.",
+    "This is a functional adapter around the native prototype, not an integrated production node or end-to-end EVM/Tor deployment.",
+    "The local ledger does not implement the full close response, drain or payout-delay windows; those are outside this component harness.",
+    "Public recovery verifies real protocol signatures and successor relations in a local ledger; separate contract tests cover EVM behavior.",
+    "The harness supplies authenticated endpoint identities and pre-agreed private consent; it does not implement anonymous consent negotiation or establish a workload anonymity-set size."
+  ]
+}

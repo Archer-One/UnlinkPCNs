@@ -1,0 +1,397 @@
+{
+  "validation": "versioned-settlement-component",
+  "passed": true,
+  "generated_at": "2026-11-29T15:37:53.825Z",
+  "environment": {
+    "node": "v24.22.3",
+    "solc": "0.8.30+commit.73712a01.Emscripten.clang",
+    "ganache": "7.9.2",
+    "evm": "Shanghai",
+    "chain_id": 1337,
+    "optimizer_runs": 200,
+    "via_ir": true
+  },
+  "source_sha256": {
+    "ReceivingChannel.sol": "b2f75296b5ce1e9c6f3eaa4100fc7588810ed8838abb04559305b18ed6d45062",
+    "VersionedSettlementHarness.sol": "a45d9ac06ef9811c2ef3f725a6e86cb3301bebfeac852cf30906e5a819868a70",
+    "check-versioned-settlement.cjs": "d6675ee58e168cab1a0cee6898ff26d0e1e1ebd5ccae70e7672794ed2e15b3eb"
+  },
+  "scope": "Local EVM component evidence; no network or performance measurements.",
+  "assumptions_and_exclusions": [
+    "Debits are cooperatively finalized with both participant ECDSA authorizations before close; no pending payment exists at close.",
+    "Retains legacy six-slot close gating and does not validate revised arbitrary-time closing.",
+    "A signing participant checks BP++ debit range proofs off chain; the EVM harness verifies state signatures and commitment differences, not BP++ proofs.",
+    "Credit updates are authenticated BN254 state transitions constructed locally; the harness does not verify multi-hop release or Cash evidence.",
+    "This does not implement admission, channel-status certification, multi-hop evidence recovery, or adversarial concurrent close with pending payments.",
+    "Existing ReceivingChannel.sol and receiving-gas.cjs remain the receiving-only version-zero benchmark; these checks do not change Table 2 data."
+  ],
+  "scenarios": [
+    {
+      "initiator": "user",
+      "history": [
+        {
+          "operation": "fund",
+          "balance": 85,
+          "version": 0
+        },
+        {
+          "operation": "receive",
+          "amount": 12,
+          "balance": 97,
+          "version": 0
+        },
+        {
+          "operation": "debit",
+          "amount": 17,
+          "balance": 80,
+          "version": 3
+        },
+        {
+          "operation": "receive",
+          "amount": 9,
+          "balance": 89,
+          "version": 3
+        }
+      ],
+      "final_debit_version": 3,
+      "user_payout_wei": 89,
+      "relay_payout_wei": 166,
+      "funded_wei": 255
+    },
+    {
+      "initiator": "relay",
+      "history": [
+        {
+          "operation": "fund",
+          "balance": 85,
+          "version": 0
+        },
+        {
+          "operation": "receive",
+          "amount": 12,
+          "balance": 97,
+          "version": 0
+        },
+        {
+          "operation": "debit",
+          "amount": 17,
+          "balance": 80,
+          "version": 3
+        },
+        {
+          "operation": "receive",
+          "amount": 9,
+          "balance": 89,
+          "version": 3
+        }
+      ],
+      "final_debit_version": 3,
+      "user_payout_wei": 89,
+      "relay_payout_wei": 166,
+      "funded_wei": 255
+    }
+  ],
+  "check_count": 60,
+  "checks": [
+    {
+      "scenario": "user-initiated-close",
+      "check": "wrong activation terms",
+      "passed": true
+    },
+    {
+      "scenario": "user-initiated-close",
+      "check": "bilateral funding and activation",
+      "passed": true
+    },
+    {
+      "scenario": "user-initiated-close",
+      "check": "actual BP++ debit-range proof before authorization",
+      "passed": true
+    },
+    {
+      "scenario": "user-initiated-close",
+      "check": "range proof rejects a different payment context",
+      "passed": true
+    },
+    {
+      "scenario": "user-initiated-close",
+      "check": "overspend rejected by off-chain proof generation",
+      "passed": true
+    },
+    {
+      "scenario": "user-initiated-close",
+      "check": "relay cannot finalize without user authorization",
+      "passed": true
+    },
+    {
+      "scenario": "user-initiated-close",
+      "check": "user cannot finalize without relay authorization",
+      "passed": true
+    },
+    {
+      "scenario": "user-initiated-close",
+      "check": "authorization digest binds channel identity",
+      "passed": true
+    },
+    {
+      "scenario": "user-initiated-close",
+      "check": "signed wrong debit delta rejected",
+      "passed": true
+    },
+    {
+      "scenario": "user-initiated-close",
+      "check": "invalid predecessor BN254 signature rejected",
+      "passed": true
+    },
+    {
+      "scenario": "user-initiated-close",
+      "check": "invalid successor BN254 signature rejected",
+      "passed": true
+    },
+    {
+      "scenario": "user-initiated-close",
+      "check": "both signatures authorize a nonzero final debit version",
+      "passed": true
+    },
+    {
+      "scenario": "user-initiated-close",
+      "check": "duplicate payment finalization rejected",
+      "passed": true
+    },
+    {
+      "scenario": "user-initiated-close",
+      "check": "stale predecessor version rejected",
+      "passed": true
+    },
+    {
+      "scenario": "user-initiated-close",
+      "check": "one blinded balance receives, spends, and receives again",
+      "passed": true
+    },
+    {
+      "scenario": "user-initiated-close",
+      "check": "close outside the close slot rejected",
+      "passed": true
+    },
+    {
+      "scenario": "user-initiated-close",
+      "check": "outsider cannot initiate close",
+      "passed": true
+    },
+    {
+      "scenario": "user-initiated-close",
+      "check": "selected participant initiates close",
+      "passed": true
+    },
+    {
+      "scenario": "user-initiated-close",
+      "check": "new debit forbidden after close request",
+      "passed": true
+    },
+    {
+      "scenario": "user-initiated-close",
+      "check": "old signed receive state cannot override final debit version",
+      "passed": true
+    },
+    {
+      "scenario": "user-initiated-close",
+      "check": "unfinalized version rejected",
+      "passed": true
+    },
+    {
+      "scenario": "user-initiated-close",
+      "check": "wrong closing balance rejected",
+      "passed": true
+    },
+    {
+      "scenario": "user-initiated-close",
+      "check": "wrong commitment opening rejected",
+      "passed": true
+    },
+    {
+      "scenario": "user-initiated-close",
+      "check": "wrong closing BN254 signature rejected",
+      "passed": true
+    },
+    {
+      "scenario": "user-initiated-close",
+      "check": "relay cannot replace the user's claim",
+      "passed": true
+    },
+    {
+      "scenario": "user-initiated-close",
+      "check": "BN254 pairing and versioned commitment opening accepted on EVM",
+      "passed": true
+    },
+    {
+      "scenario": "user-initiated-close",
+      "check": "duplicate claim rejected",
+      "passed": true
+    },
+    {
+      "scenario": "user-initiated-close",
+      "check": "payout before closing window rejected",
+      "passed": true
+    },
+    {
+      "scenario": "user-initiated-close",
+      "check": "exact complementary payouts conserve all 255 funded wei",
+      "passed": true
+    },
+    {
+      "scenario": "user-initiated-close",
+      "check": "duplicate payout rejected",
+      "passed": true
+    },
+    {
+      "scenario": "relay-initiated-close",
+      "check": "wrong activation terms",
+      "passed": true
+    },
+    {
+      "scenario": "relay-initiated-close",
+      "check": "bilateral funding and activation",
+      "passed": true
+    },
+    {
+      "scenario": "relay-initiated-close",
+      "check": "actual BP++ debit-range proof before authorization",
+      "passed": true
+    },
+    {
+      "scenario": "relay-initiated-close",
+      "check": "range proof rejects a different payment context",
+      "passed": true
+    },
+    {
+      "scenario": "relay-initiated-close",
+      "check": "overspend rejected by off-chain proof generation",
+      "passed": true
+    },
+    {
+      "scenario": "relay-initiated-close",
+      "check": "relay cannot finalize without user authorization",
+      "passed": true
+    },
+    {
+      "scenario": "relay-initiated-close",
+      "check": "user cannot finalize without relay authorization",
+      "passed": true
+    },
+    {
+      "scenario": "relay-initiated-close",
+      "check": "authorization digest binds channel identity",
+      "passed": true
+    },
+    {
+      "scenario": "relay-initiated-close",
+      "check": "signed wrong debit delta rejected",
+      "passed": true
+    },
+    {
+      "scenario": "relay-initiated-close",
+      "check": "invalid predecessor BN254 signature rejected",
+      "passed": true
+    },
+    {
+      "scenario": "relay-initiated-close",
+      "check": "invalid successor BN254 signature rejected",
+      "passed": true
+    },
+    {
+      "scenario": "relay-initiated-close",
+      "check": "both signatures authorize a nonzero final debit version",
+      "passed": true
+    },
+    {
+      "scenario": "relay-initiated-close",
+      "check": "duplicate payment finalization rejected",
+      "passed": true
+    },
+    {
+      "scenario": "relay-initiated-close",
+      "check": "stale predecessor version rejected",
+      "passed": true
+    },
+    {
+      "scenario": "relay-initiated-close",
+      "check": "one blinded balance receives, spends, and receives again",
+      "passed": true
+    },
+    {
+      "scenario": "relay-initiated-close",
+      "check": "close outside the close slot rejected",
+      "passed": true
+    },
+    {
+      "scenario": "relay-initiated-close",
+      "check": "outsider cannot initiate close",
+      "passed": true
+    },
+    {
+      "scenario": "relay-initiated-close",
+      "check": "selected participant initiates close",
+      "passed": true
+    },
+    {
+      "scenario": "relay-initiated-close",
+      "check": "new debit forbidden after close request",
+      "passed": true
+    },
+    {
+      "scenario": "relay-initiated-close",
+      "check": "old signed receive state cannot override final debit version",
+      "passed": true
+    },
+    {
+      "scenario": "relay-initiated-close",
+      "check": "unfinalized version rejected",
+      "passed": true
+    },
+    {
+      "scenario": "relay-initiated-close",
+      "check": "wrong closing balance rejected",
+      "passed": true
+    },
+    {
+      "scenario": "relay-initiated-close",
+      "check": "wrong commitment opening rejected",
+      "passed": true
+    },
+    {
+      "scenario": "relay-initiated-close",
+      "check": "wrong closing BN254 signature rejected",
+      "passed": true
+    },
+    {
+      "scenario": "relay-initiated-close",
+      "check": "relay cannot replace the user's claim",
+      "passed": true
+    },
+    {
+      "scenario": "relay-initiated-close",
+      "check": "BN254 pairing and versioned commitment opening accepted on EVM",
+      "passed": true
+    },
+    {
+      "scenario": "relay-initiated-close",
+      "check": "duplicate claim rejected",
+      "passed": true
+    },
+    {
+      "scenario": "relay-initiated-close",
+      "check": "payout before closing window rejected",
+      "passed": true
+    },
+    {
+      "scenario": "relay-initiated-close",
+      "check": "exact complementary payouts conserve all 255 funded wei",
+      "passed": true
+    },
+    {
+      "scenario": "relay-initiated-close",
+      "check": "duplicate payout rejected",
+      "passed": true
+    }
+  ]
+}

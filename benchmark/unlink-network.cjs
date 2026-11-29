@@ -161,6 +161,8 @@ async function payment(
     deferBusy = false,
     transport = null,
     onFinalized = null,
+    sessionId = null,
+    lifecycleCheck = null,
   } = {},
 ) {
   const { k, users, ys, pub, payer, candidates, edges } = f,
@@ -179,9 +181,10 @@ async function payment(
     other = candidates[1 - recipient].v;
   const cuts = admit(k, timetable);
   const wire = new Wire(scheduled, batchClock, transport, k);
-  const sid = randomBytes(32),
+  const sid = sessionId === null ? randomBytes(32) : Buffer.from(sessionId),
     pid = randomBytes(32),
     epoch = u(epochIndex);
+  assert.equal(sid.length, 32, "session label length");
   const terms = pack(epoch, sid, u(x), u(cuts[0]), u(timetable.prep));
   const [ep, sess, amt, relCut, prepCut] = unpack(
     await wire.send("setup", timetable.setup, terms),
@@ -196,6 +199,7 @@ async function payment(
   // The receiving wallet handles delivered Setup requests in local order.
   // A busy wallet sends no preparation. Test instrumentation stays local.
   if (payee.pending && deferBusy) return { deferred: true };
+  if (lifecycleCheck) await lifecycleCheck("prepare");
   assert(!payee.pending, "receiving channel already has a preparation");
   const dest = refresh(payee.state);
   payee.pending = { sid, oldVersion: payee.ver, oldValue: payee.v };
@@ -214,6 +218,7 @@ async function payment(
   const from = refresh(payer.state),
     payerWire = stateWire(from.state),
     opening = mod(payer.r + from.delta);
+  if (lifecycleCheck) await lifecycleCheck("authorize-lock");
   const proof = c.proveRange({ ...payer, r: opening }, from.state[0], x, ctx);
   const [ctx1, src, reqVer, rp] = unpack(
     await wire.send("lock", timetable.lock, pack(ctx, payerWire, u(payer.ver), proof)),
@@ -295,6 +300,7 @@ async function payment(
   assert(k === 1 ? f.pending : edges[k - 2].pending);
   const prepared = stateRead(unpack(ctx).at(-1));
   verifyState(prepared, pub[k - 1]);
+  if (lifecycleCheck) await lifecycleCheck("authorize-credit");
   const succ = signState(change(prepared[0], x, 0n), ys[k - 1]);
   const sw = stateWire(succ),
     m = pack(ctx, sw);
@@ -349,6 +355,7 @@ async function payment(
   const finalizedAt = performance.now() - wire.start;
   let recoveredMessage = rm,
     recoveredSuffix = sc;
+  if (lifecycleCheck) await lifecycleCheck("finalize");
   if (exercise) {
     // Withhold the payer's final signature. Cash uses the evidence recovered from the ledger.
     const recovered = await exercise(signedLock, rm, unpack(sc));
@@ -367,9 +374,11 @@ async function payment(
   payer.r = opening;
   payer.state = acceptedDebit;
   f.pending = null;
+  if (lifecycleCheck) await lifecycleCheck("cash-send");
   const [cm, cc] = unpack(
     await wire.send("cash", timetable.cash, pack(recoveredMessage, recoveredSuffix)),
   );
+  if (lifecycleCheck) await lifecycleCheck("cash-receive");
   const cashSent = performance.now() - wire.start;
   const [cashCtx, next] = unpack(cm);
   const [ee, ss, , prefix, ax, , pd] = unpack(cashCtx);

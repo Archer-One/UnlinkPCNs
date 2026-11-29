@@ -152,13 +152,30 @@ Open includes both funding and activation. Close includes the close request, set
 
 These harnesses measure the implemented settlement interfaces, not identical dispute semantics or a complete route. They do not measure the manuscript's newly specified initiation/close-admission checks.
 
+In particular, `ReceivingChannel.sol` is a receiving-only channel: it has no debits and its final version is zero. Its gas figures do not measure versioned bidirectional updates, multi-hop recovery, or the revised dispute interface. The separate component checks below do not replace these benchmark values.
+
 ## 6. Scope of the revised timing protocol
 
 The package executes the measured normal payment path. `schedule.cjs` and `timetable.cjs` provide optional phase scheduling, but the supplied drivers disable scheduling. Do not use those constants as the revised initiation-only protocol configuration.
 
-Private per-round recipient consent, uniform rejection of unauthorized/out-of-window requests, authoritative channel-status watermarks, origin-fixed recovery deadlines, and channel-local suspension across rounds are specified in the revised manuscript. They have **not all been integrated and tested as a deployed protocol** in this prototype. Using real Tor does not close that separate implementation gap.
+The separate `lifecycle.cjs` adapter implements private per-round recipient consent, rejection before private-state access, status-watermark gating, origin-fixed recovery deadlines, and channel-local suspension across rounds around the native payment implementation. Its clock, status monitor and ledger are deterministic local adapters. These mechanisms have **not all been integrated and tested as a deployed protocol** with Tor and a live ledger. The measured drivers continue to exercise the existing normal path.
 
 `analysis/check_timing.py` runs finite synthetic arithmetic/event checks of those model rules. It is not a cryptographic proof, exhaustive model checker, production validation, or a measured bound on network/ledger delay. The initiation interval need not exceed the recovery horizon. A channel with unresolved work cannot authorize conflicting new payments; a disputed channel proceeds to closure. Other eligible channels continue, while all original claim and close deadlines remain in force.
+
+### Core component checks
+
+After building the native module, run from `benchmark/`:
+
+```sh
+npm test
+npm run test:lifecycle
+npm run test:settlement
+```
+
+The latter two commands write `validation/lifecycle.json` and `validation/versioned-settlement.json` at the package root. The reports list assertions, source hashes and limitations; they contain no private keys or runtime identities. These are functional checks, not additional Tor or gas benchmarks.
+
+- **Lifecycle and recovery:** `check-lifecycle.cjs` drives the actual native payment code with local message delivery and deterministic clock/ledger adapters. It checks admission gates, stale status, pending operations across rounds, independent channels, closing and original deadlines, and recovery using actual signed multi-hop release evidence. Authenticated identities and pre-agreed private consent are supplied by the harness. It does not implement anonymous consent negotiation, ledger consensus or the full close response/drain/payout windows, prove real delay bounds, or measure anonymity-set sizes.
+- **Versioned settlement:** `VersionedSettlementHarness.sol` and `check-versioned-settlement.cjs` exercise a blinded balance through receipt, debit and further receipt, followed by either participant initiating close. The EVM verifies BN254 signatures, the nonzero final debit version and commitment opening. Debits require both participants' authorizations; BP++ range proofs are checked off-chain before signing. The harness assumes no pending payments at close, constructs credits locally, and retains the old six-slot close gating. It does not implement multi-hop release/Cash adjudication or the revised arbitrary-time closing rule. The original gas contract and its measurements are unchanged.
 
 ## Provenance and licenses
 
@@ -175,4 +192,3 @@ The experimental range-proof port derives from Distributed Lab's `bp-pp`, commit
 - TLS certificate errors: regenerate the local 30-day certificates.
 - Port conflicts: stop the previous benchmark before starting another.
 - Tor bootstrap/onion errors: check connectivity, bootstrap logs and service publication. Failed Tor runs are reported as errors.
-
