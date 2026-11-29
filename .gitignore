@@ -11,3 +11,4 @@ results/
 analysis/regenerated/
 .npm-cache/
 *.log
+.DS_Store
