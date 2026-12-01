@@ -1,4 +1,4 @@
-"""Summarize measured Tor/TCP payment receipt times and communication."""
+"""Summarize complete-payment timers and communication for new full-grid Tor/TCP runs."""
 from pathlib import Path
 import argparse, json, statistics
 p=argparse.ArgumentParser(description=__doc__)
@@ -12,19 +12,21 @@ for file,experiment in [(a.path,'path'),(a.batch,'batch')]:
  assert not any(r.get('type')=='fatal' for r in records),'Input contains failed execution'
  for r in records:
   if r.get('type')!='trial' or r.get('experiment')!=experiment:continue
-  assert r['success'];is_u=r['protocol']=='unlink-bp++'
+  assert r['success']
   for m in r['messages']:assert m['transport']==('tor' if a.mode=='tor' and m['anonymous'] else 'tcp'),'Transport routing mismatch'
-  rows.append(dict(protocol=r['protocol'],experiment=experiment,k=r['k'],batch_n=r.get('batch_n'),index=r['index'],receipt_ms=r['elapsed_ms'] if is_u else r['receiver_credit_ms'],complete_ms=r['elapsed_ms'],bytes=r['bytes']))
+  row=dict(protocol=r['protocol'],experiment=experiment,k=r['k'],batch_n=r.get('batch_n'),index=r['index'],complete_ms=r['elapsed_ms'],bytes=r['bytes'])
+  if 'receiver_credit_ms' in r:row['receiver_credit_ms']=r['receiver_credit_ms']
+  rows.append(row)
 protocols=['unlink-bp++','amhl-ecdsa'];paths=[];batches=[]
 for protocol in protocols:
  for k in [2,4,6,8,10,12]:
   rr=[r for r in rows if r['protocol']==protocol and r['experiment']=='path' and r['k']==k]
   assert len(rr)==100 and len({r['index'] for r in rr})==100,'Incomplete or duplicate path trials'
-  paths.append(dict(protocol=protocol,k=k,n=len(rr),mean_receipt_ms=statistics.mean(r['receipt_ms'] for r in rr),max_complete_ms=max(r['complete_ms'] for r in rr),mean_bytes=statistics.mean(r['bytes'] for r in rr)))
+  paths.append(dict(protocol=protocol,k=k,n=len(rr),mean_complete_ms=statistics.mean(r['complete_ms'] for r in rr),max_complete_ms=max(r['complete_ms'] for r in rr),mean_bytes=statistics.mean(r['bytes'] for r in rr)))
  for n in [20,40,60,80,100,120]:
   rr=[r for r in rows if r['protocol']==protocol and r['experiment']=='batch' and r['batch_n']==n]
   assert len(rr)==n and len({r['index'] for r in rr})==n and all(r['k']==3 for r in rr),'Incomplete or duplicate batch trials'
-  batches.append(dict(protocol=protocol,k=3,n=n,total_receipt_ms=sum(r['receipt_ms'] for r in rr),total_complete_ms=sum(r['complete_ms'] for r in rr),total_bytes=sum(r['bytes'] for r in rr)))
+  batches.append(dict(protocol=protocol,k=3,n=n,total_complete_ms=sum(r['complete_ms'] for r in rr),total_bytes=sum(r['bytes'] for r in rr)))
 maxima={protocol:max(r['complete_ms'] for r in rows if r['protocol']==protocol) for protocol in protocols}
-summary=dict(max_complete_ms=maxima,mode=a.mode,measurement='Measured receipt timers. Batch values are sums of per-payment intervals.',sample_count=len(rows),path=paths,batch=batches)
+summary=dict(max_complete_ms=maxima,mode=a.mode,measurement='Recorded complete-payment elapsed_ms timers for both protocols. Batch values sum per-payment completion intervals, not batch makespan or throughput.',sample_count=len(rows),path=paths,batch=batches)
 (out/'summary.json').write_text(json.dumps(summary,indent=2));(out/'payments.json').write_text(json.dumps(rows,indent=2));print('Wrote measured summaries for',len(rows),'payments')

@@ -1,0 +1,24 @@
+{
+  "purpose": "Remove the local absolute filesystem path from one fatal-error stack frame.",
+  "original_sha256": "55296f0564e64f0c08f81623c35b064d7fa7fa78be8826638f949fd99cc9b9f4",
+  "published_sha256": "231c67249dd1cb9a870c3d43a7d3c12e532f724b4a03c73059d6aa3a6c96b510",
+  "original_bytes": 3431923,
+  "published_bytes": 3431877,
+  "edits": [
+    {
+      "line_1based": 813,
+      "record_type": "fatal",
+      "json_field": "error",
+      "placeholder": "/REDACTED_WORKSPACE/transport.cjs",
+      "changed_content": "local absolute filesystem path only"
+    }
+  ],
+  "validation_against_original": {
+    "other_lines_byte_identical": true,
+    "line_813_other_bytes_identical": true,
+    "successful_trial_records_byte_identical": 1095,
+    "payment_values_and_times_unchanged": true,
+    "failure_reason_and_timestamp_unchanged": true,
+    "historical_stop_record_unchanged": true
+  }
+}

@@ -1,0 +1,169 @@
+{
+  "raw_file": "raw/tor.jsonl",
+  "raw_sha256": "231c67249dd1cb9a870c3d43a7d3c12e532f724b4a03c73059d6aa3a6c96b510",
+  "raw_bytes": 3431877,
+  "raw_preservation": "The published log preserves every record. Only the local absolute path in the fatal error field on line 813 was replaced with /REDACTED_WORKSPACE/transport.cjs. All other bytes, including every payment record and the original stop record, were verified unchanged against the original log.",
+  "raw_redaction_file": "redaction.json",
+  "raw_redaction": {
+    "purpose": "Remove the local absolute filesystem path from one fatal-error stack frame.",
+    "original_sha256": "55296f0564e64f0c08f81623c35b064d7fa7fa78be8826638f949fd99cc9b9f4",
+    "published_sha256": "231c67249dd1cb9a870c3d43a7d3c12e532f724b4a03c73059d6aa3a6c96b510",
+    "original_bytes": 3431923,
+    "published_bytes": 3431877,
+    "edits": [
+      {
+        "line_1based": 813,
+        "record_type": "fatal",
+        "json_field": "error",
+        "placeholder": "/REDACTED_WORKSPACE/transport.cjs",
+        "changed_content": "local absolute filesystem path only"
+      }
+    ],
+    "validation_against_original": {
+      "other_lines_byte_identical": true,
+      "line_813_other_bytes_identical": true,
+      "successful_trial_records_byte_identical": 1095,
+      "payment_values_and_times_unchanged": true,
+      "failure_reason_and_timestamp_unchanged": true,
+      "historical_stop_record_unchanged": true
+    }
+  },
+  "configuration": {
+    "type": "configuration",
+    "protocols": [
+      "unlink-bp++",
+      "amhl-ecdsa-sequential-ack"
+    ],
+    "ks": [
+      1,
+      3,
+      6,
+      10
+    ],
+    "ns": [
+      20,
+      40,
+      60,
+      80,
+      100,
+      120
+    ],
+    "path_samples": 100,
+    "batch_repetitions": 1,
+    "mode": "tor",
+    "cpu": "Apple M1 Pro",
+    "node": "v24.14.0",
+    "measurement": "Serial payments; pre-established streams; ordinary links loopback TLS/TCP; anonymous links live Tor; full payment completion; setup/keygen excluded; sequential verified AMHL Setup ACK",
+    "time": "2026-11-25T13:47:22.283Z"
+  },
+  "record_counts": {
+    "batch": 6,
+    "configuration": 1,
+    "fatal": 1,
+    "resume_configuration": 1,
+    "trial": 1095,
+    "user_requested_stop": 1,
+    "warmup": 32
+  },
+  "coverage": {
+    "path_intermediaries": [
+      1,
+      3,
+      6,
+      10
+    ],
+    "samples_per_path_cell": 100,
+    "path_cells": 8,
+    "path_samples": 800,
+    "batch_intermediaries": 3,
+    "complete_batch_sizes": [
+      20,
+      40,
+      60
+    ],
+    "batch_repetitions": 1,
+    "complete_batch_samples": 240,
+    "included_samples": 1040,
+    "archived_partial_samples": 55
+  },
+  "metric_source": {
+    "both_protocols": "trial.elapsed_ms",
+    "communication": "trial.bytes (encoded protocol-message bytes, not Tor/TLS wire overhead)",
+    "receiver_credit_ms": "Present only for AMHL-ECDSA; not used for the cross-protocol comparison.",
+    "aggregation": "Path arithmetic means and complete-batch sums calculated directly from original observed timers and encoded message sizes."
+  },
+  "historical_source_manifest": "source-manifest.json",
+  "historical_source_manifest_sha256": "1ca8057bd6d44866f3faee1498af8e9c83c2ae7cee59575c946a2abb2567966d",
+  "manifest_matched_source_files": [
+    "AMHLECDSAChannel.sol",
+    "amhl-ecdsa.cjs",
+    "crypto-or.cjs",
+    "crypto.cjs",
+    "gas-final-ecdsa.cjs",
+    "network-worker.cjs",
+    "run-final.cjs",
+    "transport.cjs",
+    "unlink-network.cjs"
+  ],
+  "manifest_mismatched_source_files": [],
+  "manifest_files_not_bundled": [
+    "native.node"
+  ],
+  "unbundled_native_binary_sha256": "110c5b779063ac65b02c5722a44f4dbc609bd0de1e78333ada5c08f0a5aed3d0",
+  "unmanifested_support_files": [
+    "ReceivingChannel.sol",
+    "crypto-reference.cjs",
+    "native/Cargo.lock",
+    "native/Cargo.toml",
+    "native/bp-pp-bn254/Cargo.lock",
+    "native/bp-pp-bn254/Cargo.toml",
+    "native/bp-pp-bn254/LICENSE",
+    "native/bp-pp-bn254/UPSTREAM_README.md",
+    "native/bp-pp-bn254/src/adaptation_tests.rs",
+    "native/bp-pp-bn254/src/circuit.rs",
+    "native/bp-pp-bn254/src/lib.rs",
+    "native/bp-pp-bn254/src/range_proof.rs",
+    "native/bp-pp-bn254/src/range_proof/reciprocal.rs",
+    "native/bp-pp-bn254/src/range_proof/u64_proof.rs",
+    "native/bp-pp-bn254/src/transcript.rs",
+    "native/bp-pp-bn254/src/util.rs",
+    "native/bp-pp-bn254/src/wnla.rs",
+    "native/build.rs",
+    "native/src/bp.rs",
+    "native/src/lib.rs",
+    "package-lock.json",
+    "package.json",
+    "receiving-gas.cjs",
+    "schedule.cjs",
+    "timetable.cjs"
+  ],
+  "source_scope": "The nine bundled files listed by the historical manifest match it byte for byte. Additional archived support files are retained but were not listed in that historical manifest. Current revised protocol code is not substituted for the historical snapshot.",
+  "transport_evidence": "The log configuration declares live Tor for anonymous links and loopback TLS/TCP for ordinary links. The matching run-final.cjs selects Transport('tor'); the matching worker uses the Tor SOCKS path. Individual message records do not contain independent transport attestations.",
+  "events": [
+    {
+      "raw_line": 813,
+      "type": "fatal",
+      "time": "2026-11-25T14:53:42.397Z"
+    },
+    {
+      "raw_line": 814,
+      "type": "resume_configuration",
+      "time": "2026-11-25T15:00:03.839Z"
+    },
+    {
+      "raw_line": 1137,
+      "type": "user_requested_stop",
+      "time": "2026-11-25T15:20:17.249113+00:00"
+    }
+  ],
+  "limitations": [
+    "Serial payments on one host with pre-established streams; setup/key generation and cold Tor connection setup are outside the reported payment metric.",
+    "Ordinary links are local TLS/TCP; this is not a geographically distributed PCN deployment or a representative production workload.",
+    "One timeout was logged after 795 successful trials. The log retains the failure and a resumption with fresh fixtures; completion statistics describe recorded successful payments, not an independently estimated availability or failure rate.",
+    "Only one complete batch per protocol and size is recorded for n=20,40,60. The partial AMHL n=80 batch is archived but excluded; no complete n=80,100,120 comparison is available.",
+    "The original free-text stop record is preserved unchanged.",
+    "The archived run-final.cjs matches the historical manifest; a separately authenticated source snapshot of the resumption driver is not included.",
+    "The historical native binary is not redistributed; its manifest hash is retained. This analysis can be reproduced directly from the log without executing the historical benchmark.",
+    "Timing-model checks in check_timing.py and timing-check-results.json are separate analytic checks, not additional measured samples."
+  ]
+}

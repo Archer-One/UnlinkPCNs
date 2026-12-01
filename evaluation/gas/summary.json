@@ -1,0 +1,124 @@
+{
+  "schema": "unlinkpcn-paper-gas-v1",
+  "table_label": "tab:gas",
+  "units": "gas",
+  "source": "Archived original local EVM transaction-receipt gas logs underlying the paper gas table, preserved byte for byte; SHA-256 hashes identify the source files.",
+  "deployment_included": false,
+  "samples_per_scheme": 10,
+  "aggregation": {
+    "open": "Per-channel sum of user_fund and relay_fund_activate.",
+    "close": "Per-channel sum of close_request, the scheme-specific claim operation, and payout.",
+    "total": "Per-channel open plus close; means are arithmetic means across the ten channel lifecycles.",
+    "deployment": "The initial deployment record is reported separately and excluded from all lifecycle statistics."
+  },
+  "limitations": [
+    "Local EVM gas measurements do not establish Tor use or payment-network latency.",
+    "The logs measure settlement components, not full routed lifecycle or timeout-recovery costs.",
+    "The channel lifecycles are the aggregation units; the ten lifecycles per scheme are not asserted to be ten independent benchmark runs.",
+    "These original paper observations are separate from later component-validation gas runs."
+  ],
+  "schemes": {
+    "UnlinkPCN": {
+      "raw_file": "raw/gas.jsonl",
+      "raw_sha256": "98f42bc17f6ec08f49a482cb83b6f6d72360af2a376a433051b1f2ed6ef0f83d",
+      "raw_records": 51,
+      "lifecycle_count": 10,
+      "group_by": [
+        "batch"
+      ],
+      "compiler": "0.8.30+commit.73712a01.Emscripten.clang",
+      "evm": "Ganache 7.9.2 Shanghai, optimizer 200 viaIR",
+      "implementation_scope": {
+        "channel_profile": "receiving-only",
+        "final_version": 0,
+        "description": "Receiving-only version-0 settlement component with no outgoing debits; does not validate versioned bidirectional balance settlement or a complete routed lifecycle."
+      },
+      "open_operations": [
+        "user_fund",
+        "relay_fund_activate"
+      ],
+      "close_operations": [
+        "close_request",
+        "user_claim",
+        "payout"
+      ],
+      "deployment_gas_excluded": 1096361,
+      "operation_sums": {
+        "user_fund": 2693822,
+        "relay_fund_activate": 361354,
+        "close_request": 522895,
+        "user_claim": 5127612,
+        "payout": 583750
+      },
+      "open": {
+        "sum": 3055176,
+        "mean": 305517.6,
+        "min": 305502,
+        "max": 305526
+      },
+      "close": {
+        "sum": 6234257,
+        "mean": 623425.7,
+        "min": 622316,
+        "max": 624509
+      },
+      "total": {
+        "sum": 9289433,
+        "mean": 928943.3,
+        "min": 927830,
+        "max": 930035
+      }
+    },
+    "AMHL-ECDSA": {
+      "raw_file": "raw/amhl-ecdsa-gas.jsonl",
+      "raw_sha256": "fb1eb6c75e634e874b096fd0456c2c67b505460dc629d9e58838f22d22e107b9",
+      "raw_records": 51,
+      "lifecycle_count": 10,
+      "group_by": [
+        "batch",
+        "edge"
+      ],
+      "compiler": "0.8.30+commit.73712a01.Emscripten.clang",
+      "evm": "Ganache Shanghai optimizer200 viaIR",
+      "implementation_scope": {
+        "channel_profile": "single-funded-channel joint-ECDSA settlement wrapper",
+        "description": "Locally implemented single funded channel settlement using actual AMHL-ECDSA joint signatures; five batches with two channel edges each; excludes full route and timeout recovery."
+      },
+      "open_operations": [
+        "user_fund",
+        "relay_fund_activate"
+      ],
+      "close_operations": [
+        "close_request",
+        "submit_final_signature",
+        "payout"
+      ],
+      "deployment_gas_excluded": 629322,
+      "operation_sums": {
+        "user_fund": 1170706,
+        "relay_fund_activate": 515940,
+        "close_request": 482920,
+        "submit_final_signature": 445490,
+        "payout": 614200
+      },
+      "open": {
+        "sum": 1686646,
+        "mean": 168664.6,
+        "min": 168649,
+        "max": 168673
+      },
+      "close": {
+        "sum": 1542610,
+        "mean": 154261.0,
+        "min": 152951,
+        "max": 155535
+      },
+      "total": {
+        "sum": 3229256,
+        "mean": 322925.6,
+        "min": 321600,
+        "max": 324208
+      }
+    }
+  }
+}

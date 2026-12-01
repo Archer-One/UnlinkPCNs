@@ -1,0 +1,22 @@
+% Generated from raw/tor.jsonl by summarize.py; all times in seconds.
+% p95 is the nearest-rank observed 95th-percentile completion time.
+\begin{table}[t]
+\centering
+\small
+\caption{Observed complete-payment times over live Tor (seconds; 100 samples per protocol and path length).}
+\label{tab:tor-completion}
+\begin{tabular}{@{}clrrrr@{}}
+\toprule
+$k$ & Protocol & $n$ & Mean & Median & p95 \\
+\midrule
+1 & UnlinkPCN & 100 & 2.192 & 1.896 & 3.525 \\
+1 & AMHL-ECDSA & 100 & 2.408 & 2.342 & 2.926 \\
+3 & UnlinkPCN & 100 & 2.204 & 1.994 & 3.241 \\
+3 & AMHL-ECDSA & 100 & 4.717 & 4.528 & 5.749 \\
+6 & UnlinkPCN & 100 & 2.230 & 1.964 & 3.529 \\
+6 & AMHL-ECDSA & 100 & 8.678 & 8.267 & 9.308 \\
+10 & UnlinkPCN & 100 & 2.450 & 2.239 & 3.863 \\
+10 & AMHL-ECDSA & 100 & 12.610 & 12.316 & 13.587 \\
+\bottomrule
+\end{tabular}
+\end{table}

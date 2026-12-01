@@ -1,0 +1,18 @@
+{
+  "status": "passed",
+  "checks": {
+    "deadline_profiles": 432,
+    "reverse_latest_event_checks": 2808,
+    "close_race_checks": 40176,
+    "terminal_disclosure_checks": 26424,
+    "uniform_out_of_window_gate_checks": 1170,
+    "uniform_unselected_request_checks": 30,
+    "cross_round_channel_eligibility_checks": 184
+  },
+  "negative_controls": [
+    "Without a status watermark, a later initiation can authorize during close-notice propagation.",
+    "Resetting W at later authorization violates the fixed initiation drain horizon.",
+    "Equal initiation times do not equate observable later arrival times."
+  ],
+  "scope": "Finite symbolic-model checks only; no new payment/Tor/contract benchmark, no cryptographic security validation."
+}

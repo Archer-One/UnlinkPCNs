@@ -8,7 +8,40 @@ This package contains the UnlinkPCN prototype, an AMHL-ECDSA (Fig. 5) baseline, 
 
 The published anonymous code artifact is available at [UnlinkPCNs-9FAF](https://anonymous.4open.science/r/UnlinkPCNs-9FAF/README.md).
 
-The benchmark's Tor mode measures computation and actual network delivery during each payment. `analysis/summarize_live.py` aggregates the recorded timers; it does not estimate Tor latency by adding a calibration term to TCP timings. Direct-TCP diagnostics are a separate optional mode. This source release provides the drivers and analysis workflow; the full path/batch raw datasets are not bundled in the repository. See `VALIDATION.md` for the measurements retained with this release.
+The benchmark's Tor mode measures computation and actual network delivery during each payment. The analysis scripts aggregate the recorded timers. Direct-TCP diagnostics are a separate optional mode. The paper's archived Tor records, reconstruction scripts and summaries are included in `evaluation/`; the drivers also support new runs on a different, larger configuration grid. See `VALIDATION.md` for the retained measurements and their coverage.
+
+## Reviewer quick start
+
+Download the repository, enter its root directory, and run the offline check:
+
+```sh
+python3 verify_artifact.py
+```
+
+This uses only the Python 3 standard library; Node.js, Rust, Tor and Matplotlib are unnecessary for verification. It checks the distributed file hashes, archived Tor records and statistics, historical source fingerprints, and the separate local-EVM gas records without changing the archive. The Tor log has 1,137 records, including 1,095 successful trials; 1,040 trials enter the paper's comparison and 55 partial-batch trials are excluded. See [validation scope](VALIDATION.md) for the checks and their limits. Building and running new experiments is optional and described below.
+
+### Paper-to-artifact map
+
+Figures 2 and 3 and Table 3 derive from the recorded [raw Tor log](evaluation/raw/tor.jsonl). [Trial records](evaluation/payments.json) map each successful payment to its original log line and identify inclusion or exclusion. The [summarizer](evaluation/summarize.py) produces the linked statistics; the [plotter](evaluation/draw.py) produces the [figure files](evaluation/figures/). Table 2 uses separate local-EVM gas logs.
+
+| Paper result | Recorded quantity and aggregation | Archived output |
+| --- | --- | --- |
+| Figure 2(a): path communication | `bytes`, mean per configuration; [summary](evaluation/summary.json) `path[].mean_bytes`, divided by 1,000 | [communication-path-compact.pdf](evaluation/figures/communication-path-compact.pdf) |
+| Figure 2(b): batch communication | `bytes`, sum for each complete batch; [summary](evaluation/summary.json) `batch[].total_bytes`, divided by 1,000,000 | [communication-batch-compact.pdf](evaluation/figures/communication-batch-compact.pdf) |
+| Figure 3(a): path completion time | `elapsed_ms` for both schemes, mean per configuration; [summary](evaluation/summary.json) `path[].mean_completion_ms`, divided by 1,000 | [efficiency-path-compact.pdf](evaluation/figures/efficiency-path-compact.pdf) |
+| Figure 3(b): cumulative completion time | `elapsed_ms` for both schemes, sum for each complete batch; [summary](evaluation/summary.json) `batch[].total_completion_ms`, divided by 1,000 | [efficiency-batch-compact.pdf](evaluation/figures/efficiency-batch-compact.pdf) |
+| Table 2: channel lifecycle gas | Mean gas over ten channel lifecycles per scheme; [UnlinkPCN raw records](evaluation/gas/raw/gas.jsonl) and [AMHL-ECDSA raw records](evaluation/gas/raw/amhl-ecdsa-gas.jsonl) | [gas summary](evaluation/gas/summary.json), checked by [verify_gas.py](evaluation/gas/verify_gas.py) |
+| Table 3: completion-time distribution | Path means, medians and nearest-rank empirical p95; [summary](evaluation/summary.json) `path[]`, converted to seconds | [measurement-statistics.tex](evaluation/measurement-statistics.tex) |
+
+The gas measurements cover the local settlement interfaces. UnlinkPCN's gas contract is receiving-only and fixes the final version at zero; these records do not measure the revised bidirectional lifecycle or provide evidence of Tor transport.
+
+### Transport evidence and limits
+
+The published log has one privacy redaction: the machine-specific absolute path in line 813's `fatal.error` is replaced with `/REDACTED_WORKSPACE/transport.cjs`. The [redaction record](evaluation/redaction.json) lists the original and published SHA-256 fingerprints. All trial values, timestamps, failure reasons and historical events are retained, including the original stop record.
+
+[Provenance](evaluation/provenance.json) records the original configuration, raw-log fingerprint and preserved timeout, resumption and stop events. The [historical source manifest](evaluation/source-manifest.json) matches the archived driver and transport files: [run-final.cjs](evaluation/source/run-final.cjs) selects `Transport('tor')`, [transport.cjs](evaluation/source/transport.cjs) forwards anonymous messages to the worker, and [network-worker.cjs](evaluation/source/network-worker.cjs) connects to onion hostnames through Tor SOCKS. Public links use loopback TLS/TCP. The [archive notes](evaluation/README.md) describe the retained source snapshot and the unbundled native binary's historical hash.
+
+These source and configuration records support the stated transport mode. The log and hashes are author-supplied provenance, not an independent network witness: the older message records lack explicit transport tags and packet-level attestations. No separately authenticated resumption-driver snapshot is included. A new successful Tor run demonstrates the current executable path; it cannot independently establish the transport of historical packets.
 
 ## Directory layout
 
@@ -17,18 +50,19 @@ The benchmark's Tor mode measures computation and actual network delivery during
 | `benchmark/` | Executable payment protocols, transport workers, drivers and Solidity contracts |
 | `benchmark/native/` | Rust N-API code and experimental BN254 range-proof adaptation |
 | `analysis/` | Analysis and plotting of **new directly measured** Tor/TCP payments |
+| `evaluation/` | Archived Tor records and reproduction scripts for the paper's reported configurations |
 | `VALIDATION.md` | Checks actually performed for this release |
 | `MANIFEST.sha256` | Integrity hashes of distributed source/data files |
 
 Generated private TLS keys, Tor onion identities, dependencies and platform-specific binaries are excluded from the source archive. Build the library and generate local identities on the machine used for experiments.
 
-## Requirements
+## Requirements for builds and new runs
 
 - Node.js 22 or later (validated with 24.14.0).
 - Rust 1.85.0 through rustup; a platform compiler/linker.
 - Python 3.10 or later; OpenSSL on PATH.
 - Tor installed separately and able to connect to the Tor network.
-- Matplotlib for plots; `requirements.txt` pins the version used here.
+- Matplotlib for plot regeneration; `requirements.txt` pins 3.10.8 for the current package. The archived figures were regenerated with Matplotlib 3.7.1; renderer and font versions can affect figure-file hashes.
 
 The tested hardware is an Apple M1 Pro with 10 CPU cores and 32 GiB RAM, running macOS. The native build helper supports macOS and Linux, but this package has only been checked on macOS. Windows needs adaptation.
 
@@ -94,7 +128,7 @@ npm run benchmark:path -- ../results/path
 npm run benchmark:batch -- ../results/batch
 ```
 
-The smoke driver runs one payment per scheme (two intermediaries by default). Full drivers use:
+The smoke driver runs one payment per scheme (two intermediaries by default). The following grid is for **new full runs**, and differs from the archived paper experiments described below:
 
 | Experiment | Configuration | Measured payments |
 | --- | --- | ---: |
@@ -117,7 +151,34 @@ npm run benchmark:batch -- ../results/tcp-batch tcp
 
 This writes `tcp.jsonl`; it is never relabeled as Tor data. The default remains `tor`.
 
-## 4. Analyze and plot new live results
+## 4. Archived paper results and new-run analysis
+
+### Archived Tor experiments
+
+`evaluation/` contains 1,095 successful trial records from the archived Tor run: 800 path trials, 240 trials in complete batches, and 55 trials from an unfinished AMHL-ECDSA batch of size 80. The archive retains the timeout/fatal, resume and stop records. The reported comparison uses only complete configurations:
+
+| Experiment | Archived coverage used in the paper | Successful payments |
+| --- | --- | ---: |
+| Path length | 1, 3, 6, 10 intermediaries; 100 per scheme/configuration | 800 |
+| Batch size | 3 intermediaries; 20, 40, 60 payments per scheme | 240 |
+
+The 55 completed trials from the unfinished AMHL-ECDSA size-80 batch remain available for inspection and are excluded from the batch comparison. Sizes 100 and 120 have no archived trials. The archive uses the sequential-ack AMHL-ECDSA baseline and retains its original receipt-specific fields. Both schemes' latency curves use the full `elapsed_ms` completion timer. Each batch point sums the recorded completion intervals from one complete sequential batch; it is not concurrent throughput or batch makespan.
+
+For optional regeneration, first verify the distributed package, then work on a temporary copy. Python 3 with Matplotlib is required for drawing:
+
+```sh
+python3 verify_artifact.py
+review_dir="$(mktemp -d)"
+cp -R evaluation "$review_dir/evaluation"
+python3 "$review_dir/evaluation/summarize.py"
+python3 "$review_dir/evaluation/draw.py"
+python3 "$review_dir/evaluation/verify_results.py" --refresh-manifest
+python3 "$review_dir/evaluation/verify_results.py"
+```
+
+The initial command verifies the supplied hashes without rewriting them. The later refresh applies only to the regenerated temporary copy; Matplotlib and font versions can change rendered-file checksums. Measurement checks run in both modes, and the distributed archive remains intact.
+
+### New full-grid runs
 
 From the package root, with the Python environment active:
 
@@ -126,15 +187,15 @@ python analysis/summarize_live.py --path results/path/tor.jsonl --batch results/
 python analysis/draw.py
 ```
 
-The summarizer requires complete trial counts, rejects duplicate trial indices or fatal records, and checks the per-message routing tags. It reports the measured timers directly. For a separately collected TCP diagnostic, pass `--mode tcp` and the corresponding input paths.
+This summarizer requires the new-run grid of 2, 4, 6, 8, 10, 12 intermediaries and batch sizes 20 through 120 in steps of 20. It requires complete trial counts, rejects duplicate trial indices or fatal records, and checks the per-message routing tags. It reports the recorded completion timers directly. The archived subset uses its own reconstruction workflow because its grid and retained interruption records differ. For a separately collected TCP diagnostic, pass `--mode tcp` and the corresponding input paths.
 
-Outputs go to `analysis/regenerated/`: `summary.json`, `payments.json`, and four separate PDF/PNG/SVG figures. Each plot has four borders and ticks only on the bottom/left. The AMHL legend uses [23], the citation number in the current manuscript.
+Outputs go to `analysis/regenerated/`: `summary.json`, `payments.json`, and four separate PDF/PNG/SVG figures. Each plot has four borders and ticks only on the bottom/left. The legends identify the schemes by name.
 
 ### Metric definitions
 
-- **Receipt latency:** initiation to verified recipient credit. UnlinkPCN uses `elapsed_ms`; AMHL uses `receiver_credit_ms`, excluding later upstream release work.
-- **Complete-payment latency:** the full `elapsed_ms` timer, including the implemented normal-path completion work. Maximum values can guide initiation-interval selection with margin, but do not bound failures or on-chain recovery.
-- **Batch latency:** sum of per-payment receipt intervals, not pipeline throughput or batch wall-clock makespan.
+- **Payment completion time (primary metric):** the full recorded `elapsed_ms` timer for both schemes, including the implemented normal-path completion work. Maximum values can guide initiation-interval selection with margin, but do not bound failures or on-chain recovery.
+- **Receipt-specific timing (ancillary):** AMHL's original `receiver_credit_ms` values are retained for inspection and are not used as the latency metric in the comparative figures.
+- **Batch completion time:** sum of per-payment completion intervals, not pipeline throughput or batch wall-clock makespan.
 - **Communication:** complete-protocol application bytes including forwarding and post-receipt messages. Transport framing is excluded; kB/MB are decimal units.
 
 ## 5. Ethereum gas experiments

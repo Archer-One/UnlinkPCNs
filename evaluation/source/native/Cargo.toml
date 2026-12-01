@@ -1,0 +1,29 @@
+[package]
+name = "unlink-ethereum-native"
+version = "0.1.0"
+edition = "2021"
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+napi = { version = "=2.16.17", default-features = false, features = ["napi6"] }
+napi-derive = "=2.16.13"
+ark-bn254 = "=0.4.0"
+ark-ec = "=0.4.2"
+ark-ff = "=0.4.2"
+k256 = { version = "=0.13.4", features = ["arithmetic"] }
+num-bigint = "=0.4.6"
+
+bp-pp-bn254 = { path = "bp-pp-bn254" }
+ark-serialize = "=0.4.2"
+rand = "=0.8.5"
+merlin = "=3.0.0"
+sha2 = "=0.10.9"
+
+[build-dependencies]
+napi-build = "=2.1.3"
+
+[profile.release]
+lto = true
+codegen-units = 1

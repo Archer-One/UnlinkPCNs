@@ -1,4 +1,16 @@
-# Validation — November 29, 2026
+# Validation — updated December 1, 2026
+
+## Offline reviewer check
+
+From the repository root, run `python3 verify_artifact.py`. It requires only the Python 3 standard library and checks the distributed file hashes together with the archived evaluation's raw-log integrity, coverage, statistics, historical source fingerprints and separate local-EVM gas records. It does not build code, contact Tor, regenerate figures or rewrite manifests. The [README result map](README.md#paper-to-artifact-map) links Figures 2(a/b), 3(a/b) and Tables 2 and 3 to the raw records, summary fields and rendered outputs.
+
+The published [raw log](evaluation/raw/tor.jsonl) retains every historical record. Its only privacy redaction replaces the machine-specific absolute path in line 813's `fatal.error` with `/REDACTED_WORKSPACE/transport.cjs`. The [redaction record](evaluation/redaction.json) provides the original and published SHA-256 fingerprints. All trial values, timestamps, failure reasons, configuration, warmups, resumption events, complete-batch summaries and the original stop record remain unchanged.
+
+[Provenance](evaluation/provenance.json) records the log fingerprint and source inventory; the [historical manifest](evaluation/source-manifest.json) binds the retained driver and transport files. The driver selects Tor, and the matching worker uses SOCKS connections to onion hostnames for anonymous messages. These author-supplied records support the stated transport configuration but are not an independent network witness or packet-level attestation. The older messages lack explicit transport tags; a separately authenticated resumption-driver snapshot is unavailable. Fresh smoke tests establish current code behavior and cannot independently attest to the historical run.
+
+Initial review should leave both distributed manifests unchanged. Optional figure regeneration is documented in the [README](README.md#archived-tor-experiments) using a temporary copy. The archived figures were regenerated with Matplotlib 3.7.1; `requirements.txt` pins 3.10.8 for the current package, so rendered-file hashes may differ across environments while the underlying measurement checks still pass.
+
+Table 2 is reconstructed from separate [local-EVM gas records and summary](evaluation/gas/summary.json), checked by [verify_gas.py](evaluation/gas/verify_gas.py). The UnlinkPCN gas contract remains receiving-only with final version zero. These gas records do not validate Tor transport, versioned bidirectional settlement or the full revised dispute interface.
 
 ## Completed checks
 
@@ -14,7 +26,11 @@ The Tor validation used fresh client/server instances and an existing local upst
 
 ## Scope
 
-This source release does not bundle complete raw Tor records for the 1,200-payment path sweep or the 840-payment batch sweep. The completed checks listed above establish live-Tor operation of the executable package, but do not supply those full benchmark datasets. The plotting pipeline requires both complete datasets. This inventory describes the records included with this release; it is not a claim about experiments stored elsewhere. Platform validation was performed on macOS only.
+This release includes the paper's archived Tor subset in `evaluation/`. It contains 1,095 successful trials: 800 path trials covering 1, 3, 6 and 10 intermediaries with 100 trials per scheme/configuration; 240 trials in complete sequential batches of size 20, 40 and 60 for both schemes; and 55 trials from an unfinished AMHL-ECDSA batch of size 80. The timeout/fatal, resume and stop events are retained, subject only to the documented path redaction in the fatal error. The unfinished size-80 batch is excluded from the comparative figures, and there are no archived trials for batch sizes 100 or 120. The archive uses the sequential-ack AMHL-ECDSA baseline. Its corresponding source and configuration provide the Tor provenance; these older message records do not contain the explicit per-message `transport` field emitted by the current drivers.
+
+The archived comparison uses the full recorded `elapsed_ms` completion timer for both schemes. Receipt-specific fields remain unchanged in the raw records. Batch points sum complete-payment intervals from one complete sequential batch per scheme/size; they are not concurrent throughput or batch makespan. The archive's scripts reproduce the reported subset without filling absent configurations or treating the interrupted batch as complete. This reanalysis does not add new Tor measurements.
+
+The larger grid configured by the current drivers remains a separate future run: 1,200 path payments at 2, 4, 6, 8, 10 and 12 intermediaries, plus 840 payments in batches of size 20 through 120. Complete raw records for that full grid are not bundled. `analysis/summarize_live.py` requires those complete new-run datasets and their current routing tags; the scripts in `evaluation/` handle the archived subset. Platform validation was performed on macOS only.
 
 The revised initiation/closure rules are exercised separately through the local component checks described below. They are not all integrated into the measured Tor path and a deployed ledger. The finite timing checks in `analysis/check_timing.py` remain separate checks of model inequalities and gate examples; they are not a production validation or security proof.
 
