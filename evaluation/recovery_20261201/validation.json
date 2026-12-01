@@ -1,0 +1,1871 @@
+{
+  "schema": "unlinkpcn-recovery-evm-v1",
+  "validation": "native-pending-close-recovery-EVM",
+  "passed": true,
+  "generated_at": "2026-12-01T03:44:43.459Z",
+  "raw_sha256": "194d984708f6eed94128225c887773caaf719234ebb9d0fb4ad7aa84df3affd3",
+  "source_sha256": {
+    "benchmark/RecoverySettlementHarness.sol": "803b9f538f07925ca4416e334e482cc34491b0e6494c114314f6d47c53bedc3b",
+    "benchmark/check-recovery-settlement.cjs": "0caa58074c2037a4a3f3f640538c607aad42bdbf8842af24b7adddc02ef3385c",
+    "benchmark/recovery-fixture.cjs": "3cf728b3f65d4845c93fb278e885683e2c4da1007de8edc1ffe52a46e0d2bba3",
+    "benchmark/crypto.cjs": "aef7245dbc208aeb193b2988eec12b3b1d8d4f1df7bb5145b23cba697ee0a98d",
+    "benchmark/crypto-or.cjs": "5d19f63022c64fe18a2b6e4126db2b0bc14631b860d40bc10229be6f67637c91",
+    "benchmark/unlink-network.cjs": "0812ef70b153fee10a1783849766abe216dfd6d95ee64cf6f2d5b941ae737011",
+    "benchmark/schedule.cjs": "47f4d9826a14c64ab624653aa03007d2134941f35bf80ecec01dd858272dd3ca"
+  },
+  "environment": {
+    "node": "v24.22.3",
+    "solc": "0.8.30+commit.73712a01.Emscripten.clang",
+    "ganache": "7.9.2",
+    "ethers": "6.15.0",
+    "evm": "Shanghai",
+    "chain_id": 1337,
+    "optimizer_runs": 200,
+    "via_ir": true,
+    "native_binary_sha256": "3506c0c57eeac4badb371d4cd0f19d99190825ee50724e102b1ddfbbf7d17e8a",
+    "local_clock": "explicit evm_setTime; block.timestamp in seconds"
+  },
+  "scope": [
+    "Local EVM integration of the existing native BP++/BN254/ECDSA payment path with an explicit adjudication adapter; no Tor transport or network timing is measured.",
+    "Each primary scenario uses three relays, two public relay channels, two blinded user channels, one pending payment and one registered debit attempt, executed once. Independent auxiliary scenarios cover late joint evidence, funded receive-then-spend, and an expired downstream edge.",
+    "The adapter publishes the route, receiving channel and native evidence; its gas costs describe this adapter, not an anonymous deployed settlement implementation or ordinary off-chain payment cost.",
+    "BP++ proofs are verified natively off chain; private admission and network transport are outside this experiment. EVM verifies original native authorizations, release suffixes, state signatures, commitment transitions and closing openings.",
+    "Unix initiation milliseconds are carried in native epochIndex; deterministic local block times test ordering and deadlines without measuring inclusion guarantees or real network recovery latency.",
+    "Ephemeral Ganache account keys and commitment openings remain in memory; raw receipts contain public transaction logs, not private witnesses.",
+    "The global edge-obligation reuse guard has been inspected statically; cross-source reuse is not separately exercised. Dynamic replay negatives cover the same registered payment, edge, final, Cash, claim and payout."
+  ],
+  "contract_address": "0x85e855b22F01BdD33eE194490c7eB16b7EdaC019",
+  "runtime_bytecode_sha256": "bf585f18a807e7f18dd4e6398b91447919e9bf27cbd5ec5bdf3bbb171c79f7b0",
+  "runtime_code_bytes": 22111,
+  "compiled_runtime_template_sha256": "4739c883cfc2db9afe0fca9ebcffe2e71f47e0346c34ea9dab08d8bd8f0b38b8",
+  "scenarios": [
+    {
+      "id": "user-close-recovery",
+      "category": "primary",
+      "samples": 1,
+      "close_initiator": "user",
+      "branch": "unilateral-recovery",
+      "relays": 3,
+      "amount_wei": 3,
+      "payment_id": "0x190b7416bbca5ff202bc24aa6bf3b21fba7b12bf3944a9772f9a2040d60e5869",
+      "native_range_proof_bytes": 1162,
+      "native_frames": {
+        "setup": 2,
+        "lock": 8,
+        "release": 3,
+        "cash": 1
+      },
+      "initiation_ms": 1800000000000,
+      "original_release_deadline_ms": 1800000017000,
+      "original_preparation_deadline_ms": 1800000031000,
+      "final_payment": {
+        "finalized": true,
+        "expired": false,
+        "synced": true,
+        "cashed": true,
+        "preparation_expired": false
+      },
+      "channels": [
+        {
+          "channel": "payer",
+          "channel_id": "0x08f54694381b6c20af02129531607dbbb68fb19ece488dd0231eadaf8bc33b37",
+          "kind": "blind",
+          "user": "0x90F8bf6A479f320ead074411a4B0e7944Ea8c9C1",
+          "relay": "0xFFcf8FDEE72ac11b5c542428B35EEF5769C409f0",
+          "funded_wei": 255,
+          "user_payout_wei": 124,
+          "relay_payout_wei": 131,
+          "selected_version": 1,
+          "allocated_attempt": 1,
+          "close_at_ms": 1800000005000,
+          "drain_at_ms": 1800000049950,
+          "response_deadline_ms": 1800000107000
+        },
+        {
+          "channel": "edge-1",
+          "channel_id": "0xf04a9bef078bf7f7573aafcdb52a56997ca9c7e04da93f4dab80b5b930512ef7",
+          "kind": "public",
+          "user": "0xFFcf8FDEE72ac11b5c542428B35EEF5769C409f0",
+          "relay": "0x22d491Bde2303f2f43325b2108D26f1eAbA1e32b",
+          "funded_wei": 255,
+          "user_payout_wei": 124,
+          "relay_payout_wei": 131,
+          "selected_version": 0,
+          "allocated_attempt": 0,
+          "close_at_ms": 1800000005000,
+          "drain_at_ms": 1800000049950,
+          "response_deadline_ms": 1800000107000
+        },
+        {
+          "channel": "edge-2",
+          "channel_id": "0x32225459cb63600e9ef84692afac6ecb3586e501ed57df69263ea1076231b18a",
+          "kind": "public",
+          "user": "0x22d491Bde2303f2f43325b2108D26f1eAbA1e32b",
+          "relay": "0xE11BA2b4D45Eaed5996Cd0823791E0C93114882d",
+          "funded_wei": 255,
+          "user_payout_wei": 124,
+          "relay_payout_wei": 131,
+          "selected_version": 0,
+          "allocated_attempt": 0,
+          "close_at_ms": 1800000005000,
+          "drain_at_ms": 1800000049950,
+          "response_deadline_ms": 1800000107000
+        },
+        {
+          "channel": "payee",
+          "channel_id": "0xdf3a279db93ad4eab501f8b568c0571762cc0fdbb07ae71b5eaa5d44c9fe88d2",
+          "kind": "blind",
+          "user": "0xd03ea8624C8C5987235048901fB614fDcA89b117",
+          "relay": "0xE11BA2b4D45Eaed5996Cd0823791E0C93114882d",
+          "funded_wei": 255,
+          "user_payout_wei": 88,
+          "relay_payout_wei": 167,
+          "selected_version": 0,
+          "allocated_attempt": 0,
+          "close_at_ms": 1800000005000,
+          "drain_at_ms": 1800000049950,
+          "response_deadline_ms": 1800000107000
+        }
+      ],
+      "actor_accounting": [
+        {
+          "role": "main-payer",
+          "address": "0x90F8bf6A479f320ead074411a4B0e7944Ea8c9C1",
+          "funded_wei": 127,
+          "payout_wei": 124,
+          "net_wei": -3
+        },
+        {
+          "role": "relay-1",
+          "address": "0xFFcf8FDEE72ac11b5c542428B35EEF5769C409f0",
+          "funded_wei": 255,
+          "payout_wei": 255,
+          "net_wei": 0
+        },
+        {
+          "role": "relay-2",
+          "address": "0x22d491Bde2303f2f43325b2108D26f1eAbA1e32b",
+          "funded_wei": 255,
+          "payout_wei": 255,
+          "net_wei": 0
+        },
+        {
+          "role": "relay-3",
+          "address": "0xE11BA2b4D45Eaed5996Cd0823791E0C93114882d",
+          "funded_wei": 298,
+          "payout_wei": 298,
+          "net_wei": 0
+        },
+        {
+          "role": "payee",
+          "address": "0xd03ea8624C8C5987235048901fB614fDcA89b117",
+          "funded_wei": 85,
+          "payout_wei": 88,
+          "net_wei": 3
+        },
+        {
+          "role": "prefix-payer",
+          "address": "0x95cED938F7991cd0dFcb48F0a06a40FA1aF46EBC",
+          "funded_wei": 0,
+          "payout_wei": 0,
+          "net_wei": 0
+        }
+      ],
+      "funded_wei": 1020,
+      "paid_wei": 1020,
+      "remaining_contract_escrow_wei": 0,
+      "passed_assertions": 27
+    },
+    {
+      "id": "relay-close-recovery",
+      "category": "primary",
+      "samples": 1,
+      "close_initiator": "relay",
+      "branch": "unilateral-recovery",
+      "relays": 3,
+      "amount_wei": 3,
+      "payment_id": "0xe23cde38dce6bb89be01d5dc6cb6d3d3be8f227202988d4be6207a5588367502",
+      "native_range_proof_bytes": 1162,
+      "native_frames": {
+        "setup": 2,
+        "lock": 8,
+        "release": 3,
+        "cash": 1
+      },
+      "initiation_ms": 1800003600000,
+      "original_release_deadline_ms": 1800003617000,
+      "original_preparation_deadline_ms": 1800003631000,
+      "final_payment": {
+        "finalized": true,
+        "expired": false,
+        "synced": true,
+        "cashed": true,
+        "preparation_expired": false
+      },
+      "channels": [
+        {
+          "channel": "payer",
+          "channel_id": "0xdb813827e0429f6216f7eafddac3d0460174eb76411b6cbc9b2f0e239e06174a",
+          "kind": "blind",
+          "user": "0x90F8bf6A479f320ead074411a4B0e7944Ea8c9C1",
+          "relay": "0xFFcf8FDEE72ac11b5c542428B35EEF5769C409f0",
+          "funded_wei": 255,
+          "user_payout_wei": 124,
+          "relay_payout_wei": 131,
+          "selected_version": 1,
+          "allocated_attempt": 1,
+          "close_at_ms": 1800003605000,
+          "drain_at_ms": 1800003649950,
+          "response_deadline_ms": 1800003707000
+        },
+        {
+          "channel": "edge-1",
+          "channel_id": "0x2d24877f6db9806d43e8076f9923efbbdf4177f0a0f76867fc9a7e8ccb48bbc0",
+          "kind": "public",
+          "user": "0xFFcf8FDEE72ac11b5c542428B35EEF5769C409f0",
+          "relay": "0x22d491Bde2303f2f43325b2108D26f1eAbA1e32b",
+          "funded_wei": 255,
+          "user_payout_wei": 124,
+          "relay_payout_wei": 131,
+          "selected_version": 0,
+          "allocated_attempt": 0,
+          "close_at_ms": 1800003605000,
+          "drain_at_ms": 1800003649950,
+          "response_deadline_ms": 1800003707000
+        },
+        {
+          "channel": "edge-2",
+          "channel_id": "0x7c73d53b4f021046d5c0ef156a6bbe3c17ca2f48dbc7d5a09312028282ebefd9",
+          "kind": "public",
+          "user": "0x22d491Bde2303f2f43325b2108D26f1eAbA1e32b",
+          "relay": "0xE11BA2b4D45Eaed5996Cd0823791E0C93114882d",
+          "funded_wei": 255,
+          "user_payout_wei": 124,
+          "relay_payout_wei": 131,
+          "selected_version": 0,
+          "allocated_attempt": 0,
+          "close_at_ms": 1800003605000,
+          "drain_at_ms": 1800003649950,
+          "response_deadline_ms": 1800003707000
+        },
+        {
+          "channel": "payee",
+          "channel_id": "0x91a693ad0ba29d7183b72e08975656352748eb5929e21968bda58815e01cbe01",
+          "kind": "blind",
+          "user": "0xd03ea8624C8C5987235048901fB614fDcA89b117",
+          "relay": "0xE11BA2b4D45Eaed5996Cd0823791E0C93114882d",
+          "funded_wei": 255,
+          "user_payout_wei": 88,
+          "relay_payout_wei": 167,
+          "selected_version": 0,
+          "allocated_attempt": 0,
+          "close_at_ms": 1800003605000,
+          "drain_at_ms": 1800003649950,
+          "response_deadline_ms": 1800003707000
+        }
+      ],
+      "actor_accounting": [
+        {
+          "role": "main-payer",
+          "address": "0x90F8bf6A479f320ead074411a4B0e7944Ea8c9C1",
+          "funded_wei": 127,
+          "payout_wei": 124,
+          "net_wei": -3
+        },
+        {
+          "role": "relay-1",
+          "address": "0xFFcf8FDEE72ac11b5c542428B35EEF5769C409f0",
+          "funded_wei": 255,
+          "payout_wei": 255,
+          "net_wei": 0
+        },
+        {
+          "role": "relay-2",
+          "address": "0x22d491Bde2303f2f43325b2108D26f1eAbA1e32b",
+          "funded_wei": 255,
+          "payout_wei": 255,
+          "net_wei": 0
+        },
+        {
+          "role": "relay-3",
+          "address": "0xE11BA2b4D45Eaed5996Cd0823791E0C93114882d",
+          "funded_wei": 298,
+          "payout_wei": 298,
+          "net_wei": 0
+        },
+        {
+          "role": "payee",
+          "address": "0xd03ea8624C8C5987235048901fB614fDcA89b117",
+          "funded_wei": 85,
+          "payout_wei": 88,
+          "net_wei": 3
+        },
+        {
+          "role": "prefix-payer",
+          "address": "0x95cED938F7991cd0dFcb48F0a06a40FA1aF46EBC",
+          "funded_wei": 0,
+          "payout_wei": 0,
+          "net_wei": 0
+        }
+      ],
+      "funded_wei": 1020,
+      "paid_wei": 1020,
+      "remaining_contract_escrow_wei": 0,
+      "passed_assertions": 27
+    },
+    {
+      "id": "user-close-timeout",
+      "category": "primary",
+      "samples": 1,
+      "close_initiator": "user",
+      "branch": "timeout",
+      "relays": 3,
+      "amount_wei": 3,
+      "payment_id": "0xce612ad6689c9202870d41ddcedf8740436c038a6b8f7d9e263aecf70ec2f30a",
+      "native_range_proof_bytes": 1162,
+      "native_frames": {
+        "setup": 2,
+        "lock": 8
+      },
+      "initiation_ms": 1800007200000,
+      "original_release_deadline_ms": 1800007217000,
+      "original_preparation_deadline_ms": 1800007231000,
+      "final_payment": {
+        "finalized": false,
+        "expired": true,
+        "synced": false,
+        "cashed": false,
+        "preparation_expired": true
+      },
+      "channels": [
+        {
+          "channel": "payer",
+          "channel_id": "0xa9f3566f0987576c433984e835257f95e38aa570a0e962e8a2fcce1284404dc6",
+          "kind": "blind",
+          "user": "0x90F8bf6A479f320ead074411a4B0e7944Ea8c9C1",
+          "relay": "0xFFcf8FDEE72ac11b5c542428B35EEF5769C409f0",
+          "funded_wei": 255,
+          "user_payout_wei": 127,
+          "relay_payout_wei": 128,
+          "selected_version": 0,
+          "allocated_attempt": 1,
+          "close_at_ms": 1800007205000,
+          "drain_at_ms": 1800007249950,
+          "response_deadline_ms": 1800007307000
+        },
+        {
+          "channel": "edge-1",
+          "channel_id": "0xeb09ce7451e25fcc99004d2cd17412d9420420a8a0d59049c66ccb249443416c",
+          "kind": "public",
+          "user": "0xFFcf8FDEE72ac11b5c542428B35EEF5769C409f0",
+          "relay": "0x22d491Bde2303f2f43325b2108D26f1eAbA1e32b",
+          "funded_wei": 255,
+          "user_payout_wei": 127,
+          "relay_payout_wei": 128,
+          "selected_version": 0,
+          "allocated_attempt": 0,
+          "close_at_ms": 1800007205000,
+          "drain_at_ms": 1800007249950,
+          "response_deadline_ms": 1800007307000
+        },
+        {
+          "channel": "edge-2",
+          "channel_id": "0x1d6037a26be2ddb3f645019c53a1e961c40c86c51a911537e12b78564efa251e",
+          "kind": "public",
+          "user": "0x22d491Bde2303f2f43325b2108D26f1eAbA1e32b",
+          "relay": "0xE11BA2b4D45Eaed5996Cd0823791E0C93114882d",
+          "funded_wei": 255,
+          "user_payout_wei": 127,
+          "relay_payout_wei": 128,
+          "selected_version": 0,
+          "allocated_attempt": 0,
+          "close_at_ms": 1800007205000,
+          "drain_at_ms": 1800007249950,
+          "response_deadline_ms": 1800007307000
+        },
+        {
+          "channel": "payee",
+          "channel_id": "0x9b6094befca92cd4c4d4db29478c099da5b2f77a96cdc73705453431e6098447",
+          "kind": "blind",
+          "user": "0xd03ea8624C8C5987235048901fB614fDcA89b117",
+          "relay": "0xE11BA2b4D45Eaed5996Cd0823791E0C93114882d",
+          "funded_wei": 255,
+          "user_payout_wei": 85,
+          "relay_payout_wei": 170,
+          "selected_version": 0,
+          "allocated_attempt": 0,
+          "close_at_ms": 1800007205000,
+          "drain_at_ms": 1800007249950,
+          "response_deadline_ms": 1800007307000
+        }
+      ],
+      "actor_accounting": [
+        {
+          "role": "main-payer",
+          "address": "0x90F8bf6A479f320ead074411a4B0e7944Ea8c9C1",
+          "funded_wei": 127,
+          "payout_wei": 127,
+          "net_wei": 0
+        },
+        {
+          "role": "relay-1",
+          "address": "0xFFcf8FDEE72ac11b5c542428B35EEF5769C409f0",
+          "funded_wei": 255,
+          "payout_wei": 255,
+          "net_wei": 0
+        },
+        {
+          "role": "relay-2",
+          "address": "0x22d491Bde2303f2f43325b2108D26f1eAbA1e32b",
+          "funded_wei": 255,
+          "payout_wei": 255,
+          "net_wei": 0
+        },
+        {
+          "role": "relay-3",
+          "address": "0xE11BA2b4D45Eaed5996Cd0823791E0C93114882d",
+          "funded_wei": 298,
+          "payout_wei": 298,
+          "net_wei": 0
+        },
+        {
+          "role": "payee",
+          "address": "0xd03ea8624C8C5987235048901fB614fDcA89b117",
+          "funded_wei": 85,
+          "payout_wei": 85,
+          "net_wei": 0
+        },
+        {
+          "role": "prefix-payer",
+          "address": "0x95cED938F7991cd0dFcb48F0a06a40FA1aF46EBC",
+          "funded_wei": 0,
+          "payout_wei": 0,
+          "net_wei": 0
+        }
+      ],
+      "funded_wei": 1020,
+      "paid_wei": 1020,
+      "remaining_contract_escrow_wei": 0,
+      "passed_assertions": 18
+    },
+    {
+      "id": "relay-close-timeout",
+      "category": "primary",
+      "samples": 1,
+      "close_initiator": "relay",
+      "branch": "timeout",
+      "relays": 3,
+      "amount_wei": 3,
+      "payment_id": "0x9669ac1651993c8a971ae648631fcfd2e27082d73dbfb41c83b7effcd67c14ce",
+      "native_range_proof_bytes": 1162,
+      "native_frames": {
+        "setup": 2,
+        "lock": 8
+      },
+      "initiation_ms": 1800010800000,
+      "original_release_deadline_ms": 1800010817000,
+      "original_preparation_deadline_ms": 1800010831000,
+      "final_payment": {
+        "finalized": false,
+        "expired": true,
+        "synced": false,
+        "cashed": false,
+        "preparation_expired": true
+      },
+      "channels": [
+        {
+          "channel": "payer",
+          "channel_id": "0x2d2fb6547756913597e097f4605c705f827236a4aebf1a460b4bfd64db8bc4e7",
+          "kind": "blind",
+          "user": "0x90F8bf6A479f320ead074411a4B0e7944Ea8c9C1",
+          "relay": "0xFFcf8FDEE72ac11b5c542428B35EEF5769C409f0",
+          "funded_wei": 255,
+          "user_payout_wei": 127,
+          "relay_payout_wei": 128,
+          "selected_version": 0,
+          "allocated_attempt": 1,
+          "close_at_ms": 1800010805000,
+          "drain_at_ms": 1800010849950,
+          "response_deadline_ms": 1800010907000
+        },
+        {
+          "channel": "edge-1",
+          "channel_id": "0x47b996f6792e4c5b7c1867568c08a17c7557be70ca86cc686e6a87b604fa36bf",
+          "kind": "public",
+          "user": "0xFFcf8FDEE72ac11b5c542428B35EEF5769C409f0",
+          "relay": "0x22d491Bde2303f2f43325b2108D26f1eAbA1e32b",
+          "funded_wei": 255,
+          "user_payout_wei": 127,
+          "relay_payout_wei": 128,
+          "selected_version": 0,
+          "allocated_attempt": 0,
+          "close_at_ms": 1800010805000,
+          "drain_at_ms": 1800010849950,
+          "response_deadline_ms": 1800010907000
+        },
+        {
+          "channel": "edge-2",
+          "channel_id": "0x00724374ad2e78fc04a00c172744f006d3fd9a32d49439f2afefc66a73e38844",
+          "kind": "public",
+          "user": "0x22d491Bde2303f2f43325b2108D26f1eAbA1e32b",
+          "relay": "0xE11BA2b4D45Eaed5996Cd0823791E0C93114882d",
+          "funded_wei": 255,
+          "user_payout_wei": 127,
+          "relay_payout_wei": 128,
+          "selected_version": 0,
+          "allocated_attempt": 0,
+          "close_at_ms": 1800010805000,
+          "drain_at_ms": 1800010849950,
+          "response_deadline_ms": 1800010907000
+        },
+        {
+          "channel": "payee",
+          "channel_id": "0x6983f8f8e5bc22ab59f04782c927872d108f95291b6cf628ae84c4da031a0559",
+          "kind": "blind",
+          "user": "0xd03ea8624C8C5987235048901fB614fDcA89b117",
+          "relay": "0xE11BA2b4D45Eaed5996Cd0823791E0C93114882d",
+          "funded_wei": 255,
+          "user_payout_wei": 85,
+          "relay_payout_wei": 170,
+          "selected_version": 0,
+          "allocated_attempt": 0,
+          "close_at_ms": 1800010805000,
+          "drain_at_ms": 1800010849950,
+          "response_deadline_ms": 1800010907000
+        }
+      ],
+      "actor_accounting": [
+        {
+          "role": "main-payer",
+          "address": "0x90F8bf6A479f320ead074411a4B0e7944Ea8c9C1",
+          "funded_wei": 127,
+          "payout_wei": 127,
+          "net_wei": 0
+        },
+        {
+          "role": "relay-1",
+          "address": "0xFFcf8FDEE72ac11b5c542428B35EEF5769C409f0",
+          "funded_wei": 255,
+          "payout_wei": 255,
+          "net_wei": 0
+        },
+        {
+          "role": "relay-2",
+          "address": "0x22d491Bde2303f2f43325b2108D26f1eAbA1e32b",
+          "funded_wei": 255,
+          "payout_wei": 255,
+          "net_wei": 0
+        },
+        {
+          "role": "relay-3",
+          "address": "0xE11BA2b4D45Eaed5996Cd0823791E0C93114882d",
+          "funded_wei": 298,
+          "payout_wei": 298,
+          "net_wei": 0
+        },
+        {
+          "role": "payee",
+          "address": "0xd03ea8624C8C5987235048901fB614fDcA89b117",
+          "funded_wei": 85,
+          "payout_wei": 85,
+          "net_wei": 0
+        },
+        {
+          "role": "prefix-payer",
+          "address": "0x95cED938F7991cd0dFcb48F0a06a40FA1aF46EBC",
+          "funded_wei": 0,
+          "payout_wei": 0,
+          "net_wei": 0
+        }
+      ],
+      "funded_wei": 1020,
+      "paid_wei": 1020,
+      "remaining_contract_escrow_wei": 0,
+      "passed_assertions": 18
+    },
+    {
+      "id": "late-cooperative-final",
+      "category": "auxiliary",
+      "samples": 1,
+      "close_initiator": "user",
+      "branch": "late-cooperative-final",
+      "relays": 3,
+      "amount_wei": 3,
+      "payment_id": "0x075710fb4e8a30aa21f1cc72fbcd436b197487f938e58d00b3e65ec5335b3006",
+      "native_range_proof_bytes": 1162,
+      "native_frames": {
+        "setup": 2,
+        "lock": 8,
+        "release": 4,
+        "cash": 1
+      },
+      "initiation_ms": 1800014400000,
+      "original_release_deadline_ms": 1800014417000,
+      "original_preparation_deadline_ms": 1800014431000,
+      "final_payment": {
+        "finalized": true,
+        "expired": true,
+        "synced": true,
+        "cashed": false,
+        "preparation_expired": true
+      },
+      "channels": [
+        {
+          "channel": "payer",
+          "channel_id": "0xe3f8774dd82d3073d9c0612954abd1ea500da2b173b03d3ca56f82fc8edfa478",
+          "kind": "blind",
+          "user": "0x90F8bf6A479f320ead074411a4B0e7944Ea8c9C1",
+          "relay": "0xFFcf8FDEE72ac11b5c542428B35EEF5769C409f0",
+          "funded_wei": 255,
+          "user_payout_wei": 124,
+          "relay_payout_wei": 131,
+          "selected_version": 1,
+          "allocated_attempt": 1,
+          "close_at_ms": 1800014405000,
+          "drain_at_ms": 1800014449950,
+          "response_deadline_ms": 1800014507000
+        },
+        {
+          "channel": "edge-1",
+          "channel_id": "0x3b5cb2574c60ee8e76a16e8747a0061a30e332121708fb2fcdc079ac1c9db4c2",
+          "kind": "public",
+          "user": "0xFFcf8FDEE72ac11b5c542428B35EEF5769C409f0",
+          "relay": "0x22d491Bde2303f2f43325b2108D26f1eAbA1e32b",
+          "funded_wei": 255,
+          "user_payout_wei": 124,
+          "relay_payout_wei": 131,
+          "selected_version": 0,
+          "allocated_attempt": 0,
+          "close_at_ms": 1800014405000,
+          "drain_at_ms": 1800014449950,
+          "response_deadline_ms": 1800014507000
+        },
+        {
+          "channel": "edge-2",
+          "channel_id": "0x08e0df309eaddabc02e440fe0478e178054841d4c4ca43578ca385f463b3a934",
+          "kind": "public",
+          "user": "0x22d491Bde2303f2f43325b2108D26f1eAbA1e32b",
+          "relay": "0xE11BA2b4D45Eaed5996Cd0823791E0C93114882d",
+          "funded_wei": 255,
+          "user_payout_wei": 124,
+          "relay_payout_wei": 131,
+          "selected_version": 0,
+          "allocated_attempt": 0,
+          "close_at_ms": 1800014405000,
+          "drain_at_ms": 1800014449950,
+          "response_deadline_ms": 1800014507000
+        },
+        {
+          "channel": "payee",
+          "channel_id": "0xf0fabd81ef7aaa14910fcfe024516e0a55d9d7e96a4079c9277f277f9eed8b38",
+          "kind": "blind",
+          "user": "0xd03ea8624C8C5987235048901fB614fDcA89b117",
+          "relay": "0xE11BA2b4D45Eaed5996Cd0823791E0C93114882d",
+          "funded_wei": 255,
+          "user_payout_wei": 85,
+          "relay_payout_wei": 170,
+          "selected_version": 0,
+          "allocated_attempt": 0,
+          "close_at_ms": 1800014405000,
+          "drain_at_ms": 1800014449950,
+          "response_deadline_ms": 1800014507000
+        }
+      ],
+      "actor_accounting": [
+        {
+          "role": "main-payer",
+          "address": "0x90F8bf6A479f320ead074411a4B0e7944Ea8c9C1",
+          "funded_wei": 127,
+          "payout_wei": 124,
+          "net_wei": -3
+        },
+        {
+          "role": "relay-1",
+          "address": "0xFFcf8FDEE72ac11b5c542428B35EEF5769C409f0",
+          "funded_wei": 255,
+          "payout_wei": 255,
+          "net_wei": 0
+        },
+        {
+          "role": "relay-2",
+          "address": "0x22d491Bde2303f2f43325b2108D26f1eAbA1e32b",
+          "funded_wei": 255,
+          "payout_wei": 255,
+          "net_wei": 0
+        },
+        {
+          "role": "relay-3",
+          "address": "0xE11BA2b4D45Eaed5996Cd0823791E0C93114882d",
+          "funded_wei": 298,
+          "payout_wei": 301,
+          "net_wei": 3
+        },
+        {
+          "role": "payee",
+          "address": "0xd03ea8624C8C5987235048901fB614fDcA89b117",
+          "funded_wei": 85,
+          "payout_wei": 85,
+          "net_wei": 0
+        },
+        {
+          "role": "prefix-payer",
+          "address": "0x95cED938F7991cd0dFcb48F0a06a40FA1aF46EBC",
+          "funded_wei": 0,
+          "payout_wei": 0,
+          "net_wei": 0
+        }
+      ],
+      "funded_wei": 1020,
+      "paid_wei": 1020,
+      "remaining_contract_escrow_wei": 0,
+      "passed_assertions": 28
+    },
+    {
+      "id": "receive-then-spend-close",
+      "category": "auxiliary",
+      "samples": 1,
+      "close_initiator": "relay",
+      "branch": "funded-receive-then-spend",
+      "relays": 3,
+      "amount_wei": 3,
+      "payment_id": "0x9ac72e8292a35bc9591a9de66dabb22365d87f6d0393c960ba2bc125fee7696f",
+      "native_range_proof_bytes": 1162,
+      "native_frames": {
+        "setup": 2,
+        "lock": 8,
+        "release": 3,
+        "cash": 1
+      },
+      "initiation_ms": 1800018000000,
+      "original_release_deadline_ms": 1800018017000,
+      "original_preparation_deadline_ms": 1800018031000,
+      "final_payment": {
+        "finalized": true,
+        "expired": false,
+        "synced": true,
+        "cashed": true,
+        "preparation_expired": false
+      },
+      "channels": [
+        {
+          "channel": "prefix-payer",
+          "channel_id": "0x19a2deac2c242dce6923ebeb6c346384383f2bb4b6695bca62c8e51e912d21de",
+          "kind": "blind",
+          "user": "0x95cED938F7991cd0dFcb48F0a06a40FA1aF46EBC",
+          "relay": "0xFFcf8FDEE72ac11b5c542428B35EEF5769C409f0",
+          "funded_wei": 255,
+          "user_payout_wei": 124,
+          "relay_payout_wei": 131,
+          "selected_version": 1,
+          "allocated_attempt": 1,
+          "close_at_ms": 1800017906000,
+          "drain_at_ms": 1800017950950,
+          "response_deadline_ms": 1800018008000,
+          "payment_id": "0xacfea3e2f98a07860848477a99827ca8968dfe4c05424e48e6bf8924942ca6d0"
+        },
+        {
+          "channel": "payer",
+          "channel_id": "0x7fe899c228d89ec4a0f6bf08e419cc6d69e29b137a4e514e3a55af49d8109617",
+          "kind": "blind",
+          "user": "0x90F8bf6A479f320ead074411a4B0e7944Ea8c9C1",
+          "relay": "0xFFcf8FDEE72ac11b5c542428B35EEF5769C409f0",
+          "funded_wei": 255,
+          "user_payout_wei": 127,
+          "relay_payout_wei": 128,
+          "selected_version": 1,
+          "allocated_attempt": 1,
+          "close_at_ms": 1800018005000,
+          "drain_at_ms": 1800018049950,
+          "response_deadline_ms": 1800018107000
+        },
+        {
+          "channel": "edge-1",
+          "channel_id": "0x1787b19a91148bb1cb3e4beaaf586945bafb0a6030d28287375dd9814fe71fa0",
+          "kind": "public",
+          "user": "0xFFcf8FDEE72ac11b5c542428B35EEF5769C409f0",
+          "relay": "0x22d491Bde2303f2f43325b2108D26f1eAbA1e32b",
+          "funded_wei": 255,
+          "user_payout_wei": 124,
+          "relay_payout_wei": 131,
+          "selected_version": 0,
+          "allocated_attempt": 0,
+          "close_at_ms": 1800018005000,
+          "drain_at_ms": 1800018049950,
+          "response_deadline_ms": 1800018107000
+        },
+        {
+          "channel": "edge-2",
+          "channel_id": "0x0ed53956950d41cd3cad481f177be9ef3e68b9e6e770e672a921fc56b6858084",
+          "kind": "public",
+          "user": "0x22d491Bde2303f2f43325b2108D26f1eAbA1e32b",
+          "relay": "0xE11BA2b4D45Eaed5996Cd0823791E0C93114882d",
+          "funded_wei": 255,
+          "user_payout_wei": 124,
+          "relay_payout_wei": 131,
+          "selected_version": 0,
+          "allocated_attempt": 0,
+          "close_at_ms": 1800018005000,
+          "drain_at_ms": 1800018049950,
+          "response_deadline_ms": 1800018107000
+        },
+        {
+          "channel": "payee",
+          "channel_id": "0x70de46c0b63f6ad4d74e51d5790f3769855d919013c35b9a0202d910ec7b5abb",
+          "kind": "blind",
+          "user": "0xd03ea8624C8C5987235048901fB614fDcA89b117",
+          "relay": "0xE11BA2b4D45Eaed5996Cd0823791E0C93114882d",
+          "funded_wei": 255,
+          "user_payout_wei": 88,
+          "relay_payout_wei": 167,
+          "selected_version": 0,
+          "allocated_attempt": 0,
+          "close_at_ms": 1800018005000,
+          "drain_at_ms": 1800018049950,
+          "response_deadline_ms": 1800018107000
+        }
+      ],
+      "actor_accounting": [
+        {
+          "role": "main-payer",
+          "address": "0x90F8bf6A479f320ead074411a4B0e7944Ea8c9C1",
+          "funded_wei": 127,
+          "payout_wei": 127,
+          "net_wei": 0
+        },
+        {
+          "role": "relay-1",
+          "address": "0xFFcf8FDEE72ac11b5c542428B35EEF5769C409f0",
+          "funded_wei": 383,
+          "payout_wei": 383,
+          "net_wei": 0
+        },
+        {
+          "role": "relay-2",
+          "address": "0x22d491Bde2303f2f43325b2108D26f1eAbA1e32b",
+          "funded_wei": 255,
+          "payout_wei": 255,
+          "net_wei": 0
+        },
+        {
+          "role": "relay-3",
+          "address": "0xE11BA2b4D45Eaed5996Cd0823791E0C93114882d",
+          "funded_wei": 298,
+          "payout_wei": 298,
+          "net_wei": 0
+        },
+        {
+          "role": "payee",
+          "address": "0xd03ea8624C8C5987235048901fB614fDcA89b117",
+          "funded_wei": 85,
+          "payout_wei": 88,
+          "net_wei": 3
+        },
+        {
+          "role": "prefix-payer",
+          "address": "0x95cED938F7991cd0dFcb48F0a06a40FA1aF46EBC",
+          "funded_wei": 127,
+          "payout_wei": 124,
+          "net_wei": -3
+        }
+      ],
+      "funded_wei": 1275,
+      "paid_wei": 1275,
+      "remaining_contract_escrow_wei": 0,
+      "passed_assertions": 28
+    },
+    {
+      "id": "expired-downstream-honest-upstream-recovery",
+      "category": "auxiliary",
+      "samples": 1,
+      "close_initiator": "relay",
+      "branch": "expired-downstream-valid-suffix",
+      "relays": 3,
+      "amount_wei": 3,
+      "payment_id": "0xef9018124238ef056347dd94f0ea8b7ea03f9989411f299c6a6e68a44fb5b249",
+      "native_range_proof_bytes": 1162,
+      "native_frames": {
+        "setup": 2,
+        "lock": 8,
+        "release": 3,
+        "cash": 1
+      },
+      "initiation_ms": 1800021600000,
+      "original_release_deadline_ms": 1800021617000,
+      "original_preparation_deadline_ms": 1800021631000,
+      "final_payment": {
+        "finalized": true,
+        "expired": false,
+        "synced": true,
+        "cashed": true,
+        "preparation_expired": false
+      },
+      "channels": [
+        {
+          "channel": "payer",
+          "channel_id": "0x025497d1925ae4331f4372e00ff5fa15f0965b8b93e345bb2b0807bd41c462b0",
+          "kind": "blind",
+          "user": "0x90F8bf6A479f320ead074411a4B0e7944Ea8c9C1",
+          "relay": "0xFFcf8FDEE72ac11b5c542428B35EEF5769C409f0",
+          "funded_wei": 255,
+          "user_payout_wei": 124,
+          "relay_payout_wei": 131,
+          "selected_version": 1,
+          "allocated_attempt": 1,
+          "close_at_ms": 1800021605000,
+          "drain_at_ms": 1800021649950,
+          "response_deadline_ms": 1800021707000
+        },
+        {
+          "channel": "edge-1",
+          "channel_id": "0x2df38d4fa57ff10e4eb2edb9c3c9526f895a6f0a35c0cb44ca1b8fab27c28bd6",
+          "kind": "public",
+          "user": "0xFFcf8FDEE72ac11b5c542428B35EEF5769C409f0",
+          "relay": "0x22d491Bde2303f2f43325b2108D26f1eAbA1e32b",
+          "funded_wei": 255,
+          "user_payout_wei": 124,
+          "relay_payout_wei": 131,
+          "selected_version": 0,
+          "allocated_attempt": 0,
+          "close_at_ms": 1800021605000,
+          "drain_at_ms": 1800021649950,
+          "response_deadline_ms": 1800021707000
+        },
+        {
+          "channel": "edge-2",
+          "channel_id": "0x54d6cfab7fec04eacc536a5d99943562d95a3f1be97a22384936283d9d6086b7",
+          "kind": "public",
+          "user": "0x22d491Bde2303f2f43325b2108D26f1eAbA1e32b",
+          "relay": "0xE11BA2b4D45Eaed5996Cd0823791E0C93114882d",
+          "funded_wei": 255,
+          "user_payout_wei": 127,
+          "relay_payout_wei": 128,
+          "selected_version": 0,
+          "allocated_attempt": 0,
+          "close_at_ms": 1800021605000,
+          "drain_at_ms": 1800021649950,
+          "response_deadline_ms": 1800021707000
+        },
+        {
+          "channel": "payee",
+          "channel_id": "0x494454038b8b98f3018f81c18ec079e93722cc2ee1856a89c0d3c42818919960",
+          "kind": "blind",
+          "user": "0xd03ea8624C8C5987235048901fB614fDcA89b117",
+          "relay": "0xE11BA2b4D45Eaed5996Cd0823791E0C93114882d",
+          "funded_wei": 255,
+          "user_payout_wei": 88,
+          "relay_payout_wei": 167,
+          "selected_version": 0,
+          "allocated_attempt": 0,
+          "close_at_ms": 1800021605000,
+          "drain_at_ms": 1800021649950,
+          "response_deadline_ms": 1800021707000
+        }
+      ],
+      "actor_accounting": [
+        {
+          "role": "main-payer",
+          "address": "0x90F8bf6A479f320ead074411a4B0e7944Ea8c9C1",
+          "funded_wei": 127,
+          "payout_wei": 124,
+          "net_wei": -3
+        },
+        {
+          "role": "relay-1",
+          "address": "0xFFcf8FDEE72ac11b5c542428B35EEF5769C409f0",
+          "funded_wei": 255,
+          "payout_wei": 255,
+          "net_wei": 0
+        },
+        {
+          "role": "relay-2",
+          "address": "0x22d491Bde2303f2f43325b2108D26f1eAbA1e32b",
+          "funded_wei": 255,
+          "payout_wei": 258,
+          "net_wei": 3
+        },
+        {
+          "role": "relay-3",
+          "address": "0xE11BA2b4D45Eaed5996Cd0823791E0C93114882d",
+          "funded_wei": 298,
+          "payout_wei": 295,
+          "net_wei": -3
+        },
+        {
+          "role": "payee",
+          "address": "0xd03ea8624C8C5987235048901fB614fDcA89b117",
+          "funded_wei": 85,
+          "payout_wei": 88,
+          "net_wei": 3
+        },
+        {
+          "role": "prefix-payer",
+          "address": "0x95cED938F7991cd0dFcb48F0a06a40FA1aF46EBC",
+          "funded_wei": 0,
+          "payout_wei": 0,
+          "net_wei": 0
+        }
+      ],
+      "funded_wei": 1020,
+      "paid_wei": 1020,
+      "remaining_contract_escrow_wei": 0,
+      "passed_assertions": 25
+    }
+  ],
+  "assertions": [
+    {
+      "scenario": "user-close-recovery",
+      "check": "four bilaterally activated channels escrow exactly 1020 wei",
+      "passed": true
+    },
+    {
+      "scenario": "user-close-recovery",
+      "check": "original native payer signatures, BP++ proof and debit transition verified",
+      "passed": true
+    },
+    {
+      "scenario": "user-close-recovery",
+      "check": "replayed native lock rejected",
+      "passed": true
+    },
+    {
+      "scenario": "user-close-recovery",
+      "check": "participant close during pending payment retains original release and preparation horizons",
+      "passed": true
+    },
+    {
+      "scenario": "user-close-recovery",
+      "check": "repeated close cannot restart response window",
+      "passed": true
+    },
+    {
+      "scenario": "user-close-recovery",
+      "check": "payout before response deadline rejected",
+      "passed": true
+    },
+    {
+      "scenario": "user-close-recovery",
+      "check": "pending claim rejected",
+      "passed": true
+    },
+    {
+      "scenario": "user-close-recovery",
+      "check": "truncated release suffix rejected",
+      "passed": true
+    },
+    {
+      "scenario": "user-close-recovery",
+      "check": "invalid release signature rejected",
+      "passed": true
+    },
+    {
+      "scenario": "user-close-recovery",
+      "check": "validly signed wrong terminal credit rejected",
+      "passed": true
+    },
+    {
+      "scenario": "user-close-recovery",
+      "check": "edge-2 replay cannot transfer twice",
+      "passed": true
+    },
+    {
+      "scenario": "user-close-recovery",
+      "check": "edge-2 cached native suffix recovered from EVM and verified upstream",
+      "passed": true
+    },
+    {
+      "scenario": "user-close-recovery",
+      "check": "edge-1 replay cannot transfer twice",
+      "passed": true
+    },
+    {
+      "scenario": "user-close-recovery",
+      "check": "edge-1 cached native suffix recovered from EVM and verified upstream",
+      "passed": true
+    },
+    {
+      "scenario": "user-close-recovery",
+      "check": "cooperative final after unilateral evidence cannot debit twice",
+      "passed": true
+    },
+    {
+      "scenario": "user-close-recovery",
+      "check": "duplicate Cash cannot credit twice",
+      "passed": true
+    },
+    {
+      "scenario": "user-close-recovery",
+      "check": "withheld payer final signature recovered via EVM; complete native Cash evidence returned",
+      "passed": true
+    },
+    {
+      "scenario": "user-close-recovery",
+      "check": "complete original native payment accepts recovered evidence and reaches conserved balances",
+      "passed": true
+    },
+    {
+      "scenario": "user-close-recovery",
+      "check": "old signed version cannot replace finalized debit",
+      "passed": true
+    },
+    {
+      "scenario": "user-close-recovery",
+      "check": "wrong closing opening rejected",
+      "passed": true
+    },
+    {
+      "scenario": "user-close-recovery",
+      "check": "relay cannot submit user opening",
+      "passed": true
+    },
+    {
+      "scenario": "user-close-recovery",
+      "check": "same version claim cannot replace first opening",
+      "passed": true
+    },
+    {
+      "scenario": "user-close-recovery",
+      "check": "fresh native session initiated after close rejected",
+      "passed": true
+    },
+    {
+      "scenario": "user-close-recovery",
+      "check": "post-close rejection cannot allocate another attempt or change finalized version",
+      "passed": true
+    },
+    {
+      "scenario": "user-close-recovery",
+      "check": "retired channel cannot pay twice",
+      "passed": true
+    },
+    {
+      "scenario": "user-close-recovery",
+      "check": "actual EVM payouts conserve every funded wei and select the highest finalized debit version",
+      "passed": true
+    },
+    {
+      "scenario": "user-close-recovery",
+      "check": "participant payouts match intended value flow and honest forwarding relays lose no collateral",
+      "passed": true
+    },
+    {
+      "scenario": "relay-close-recovery",
+      "check": "four bilaterally activated channels escrow exactly 1020 wei",
+      "passed": true
+    },
+    {
+      "scenario": "relay-close-recovery",
+      "check": "original native payer signatures, BP++ proof and debit transition verified",
+      "passed": true
+    },
+    {
+      "scenario": "relay-close-recovery",
+      "check": "replayed native lock rejected",
+      "passed": true
+    },
+    {
+      "scenario": "relay-close-recovery",
+      "check": "participant close during pending payment retains original release and preparation horizons",
+      "passed": true
+    },
+    {
+      "scenario": "relay-close-recovery",
+      "check": "repeated close cannot restart response window",
+      "passed": true
+    },
+    {
+      "scenario": "relay-close-recovery",
+      "check": "payout before response deadline rejected",
+      "passed": true
+    },
+    {
+      "scenario": "relay-close-recovery",
+      "check": "pending claim rejected",
+      "passed": true
+    },
+    {
+      "scenario": "relay-close-recovery",
+      "check": "truncated release suffix rejected",
+      "passed": true
+    },
+    {
+      "scenario": "relay-close-recovery",
+      "check": "invalid release signature rejected",
+      "passed": true
+    },
+    {
+      "scenario": "relay-close-recovery",
+      "check": "validly signed wrong terminal credit rejected",
+      "passed": true
+    },
+    {
+      "scenario": "relay-close-recovery",
+      "check": "edge-2 replay cannot transfer twice",
+      "passed": true
+    },
+    {
+      "scenario": "relay-close-recovery",
+      "check": "edge-2 cached native suffix recovered from EVM and verified upstream",
+      "passed": true
+    },
+    {
+      "scenario": "relay-close-recovery",
+      "check": "edge-1 replay cannot transfer twice",
+      "passed": true
+    },
+    {
+      "scenario": "relay-close-recovery",
+      "check": "edge-1 cached native suffix recovered from EVM and verified upstream",
+      "passed": true
+    },
+    {
+      "scenario": "relay-close-recovery",
+      "check": "cooperative final after unilateral evidence cannot debit twice",
+      "passed": true
+    },
+    {
+      "scenario": "relay-close-recovery",
+      "check": "duplicate Cash cannot credit twice",
+      "passed": true
+    },
+    {
+      "scenario": "relay-close-recovery",
+      "check": "withheld payer final signature recovered via EVM; complete native Cash evidence returned",
+      "passed": true
+    },
+    {
+      "scenario": "relay-close-recovery",
+      "check": "complete original native payment accepts recovered evidence and reaches conserved balances",
+      "passed": true
+    },
+    {
+      "scenario": "relay-close-recovery",
+      "check": "old signed version cannot replace finalized debit",
+      "passed": true
+    },
+    {
+      "scenario": "relay-close-recovery",
+      "check": "wrong closing opening rejected",
+      "passed": true
+    },
+    {
+      "scenario": "relay-close-recovery",
+      "check": "relay cannot submit user opening",
+      "passed": true
+    },
+    {
+      "scenario": "relay-close-recovery",
+      "check": "same version claim cannot replace first opening",
+      "passed": true
+    },
+    {
+      "scenario": "relay-close-recovery",
+      "check": "fresh native session initiated after close rejected",
+      "passed": true
+    },
+    {
+      "scenario": "relay-close-recovery",
+      "check": "post-close rejection cannot allocate another attempt or change finalized version",
+      "passed": true
+    },
+    {
+      "scenario": "relay-close-recovery",
+      "check": "retired channel cannot pay twice",
+      "passed": true
+    },
+    {
+      "scenario": "relay-close-recovery",
+      "check": "actual EVM payouts conserve every funded wei and select the highest finalized debit version",
+      "passed": true
+    },
+    {
+      "scenario": "relay-close-recovery",
+      "check": "participant payouts match intended value flow and honest forwarding relays lose no collateral",
+      "passed": true
+    },
+    {
+      "scenario": "user-close-timeout",
+      "check": "four bilaterally activated channels escrow exactly 1020 wei",
+      "passed": true
+    },
+    {
+      "scenario": "user-close-timeout",
+      "check": "original native payer signatures, BP++ proof and debit transition verified",
+      "passed": true
+    },
+    {
+      "scenario": "user-close-timeout",
+      "check": "replayed native lock rejected",
+      "passed": true
+    },
+    {
+      "scenario": "user-close-timeout",
+      "check": "participant close during pending payment retains original release and preparation horizons",
+      "passed": true
+    },
+    {
+      "scenario": "user-close-timeout",
+      "check": "repeated close cannot restart response window",
+      "passed": true
+    },
+    {
+      "scenario": "user-close-timeout",
+      "check": "payout before response deadline rejected",
+      "passed": true
+    },
+    {
+      "scenario": "user-close-timeout",
+      "check": "pending claim rejected",
+      "passed": true
+    },
+    {
+      "scenario": "user-close-timeout",
+      "check": "WITHHELD_NATIVE_RELEASE",
+      "passed": true
+    },
+    {
+      "scenario": "user-close-timeout",
+      "check": "expired pending reservations clear without finalizing a debit or accepting Cash",
+      "passed": true
+    },
+    {
+      "scenario": "user-close-timeout",
+      "check": "native withheld-release path preserves balances and consumes attempt label only",
+      "passed": true
+    },
+    {
+      "scenario": "user-close-timeout",
+      "check": "wrong closing opening rejected",
+      "passed": true
+    },
+    {
+      "scenario": "user-close-timeout",
+      "check": "relay cannot submit user opening",
+      "passed": true
+    },
+    {
+      "scenario": "user-close-timeout",
+      "check": "same version claim cannot replace first opening",
+      "passed": true
+    },
+    {
+      "scenario": "user-close-timeout",
+      "check": "fresh native session initiated after close rejected",
+      "passed": true
+    },
+    {
+      "scenario": "user-close-timeout",
+      "check": "post-close rejection cannot allocate another attempt or change finalized version",
+      "passed": true
+    },
+    {
+      "scenario": "user-close-timeout",
+      "check": "retired channel cannot pay twice",
+      "passed": true
+    },
+    {
+      "scenario": "user-close-timeout",
+      "check": "actual EVM payouts conserve every funded wei and select the highest finalized debit version",
+      "passed": true
+    },
+    {
+      "scenario": "user-close-timeout",
+      "check": "participant payouts match intended value flow and honest forwarding relays lose no collateral",
+      "passed": true
+    },
+    {
+      "scenario": "relay-close-timeout",
+      "check": "four bilaterally activated channels escrow exactly 1020 wei",
+      "passed": true
+    },
+    {
+      "scenario": "relay-close-timeout",
+      "check": "original native payer signatures, BP++ proof and debit transition verified",
+      "passed": true
+    },
+    {
+      "scenario": "relay-close-timeout",
+      "check": "replayed native lock rejected",
+      "passed": true
+    },
+    {
+      "scenario": "relay-close-timeout",
+      "check": "participant close during pending payment retains original release and preparation horizons",
+      "passed": true
+    },
+    {
+      "scenario": "relay-close-timeout",
+      "check": "repeated close cannot restart response window",
+      "passed": true
+    },
+    {
+      "scenario": "relay-close-timeout",
+      "check": "payout before response deadline rejected",
+      "passed": true
+    },
+    {
+      "scenario": "relay-close-timeout",
+      "check": "pending claim rejected",
+      "passed": true
+    },
+    {
+      "scenario": "relay-close-timeout",
+      "check": "WITHHELD_NATIVE_RELEASE",
+      "passed": true
+    },
+    {
+      "scenario": "relay-close-timeout",
+      "check": "expired pending reservations clear without finalizing a debit or accepting Cash",
+      "passed": true
+    },
+    {
+      "scenario": "relay-close-timeout",
+      "check": "native withheld-release path preserves balances and consumes attempt label only",
+      "passed": true
+    },
+    {
+      "scenario": "relay-close-timeout",
+      "check": "wrong closing opening rejected",
+      "passed": true
+    },
+    {
+      "scenario": "relay-close-timeout",
+      "check": "relay cannot submit user opening",
+      "passed": true
+    },
+    {
+      "scenario": "relay-close-timeout",
+      "check": "same version claim cannot replace first opening",
+      "passed": true
+    },
+    {
+      "scenario": "relay-close-timeout",
+      "check": "fresh native session initiated after close rejected",
+      "passed": true
+    },
+    {
+      "scenario": "relay-close-timeout",
+      "check": "post-close rejection cannot allocate another attempt or change finalized version",
+      "passed": true
+    },
+    {
+      "scenario": "relay-close-timeout",
+      "check": "retired channel cannot pay twice",
+      "passed": true
+    },
+    {
+      "scenario": "relay-close-timeout",
+      "check": "actual EVM payouts conserve every funded wei and select the highest finalized debit version",
+      "passed": true
+    },
+    {
+      "scenario": "relay-close-timeout",
+      "check": "participant payouts match intended value flow and honest forwarding relays lose no collateral",
+      "passed": true
+    },
+    {
+      "scenario": "late-cooperative-final",
+      "check": "four bilaterally activated channels escrow exactly 1020 wei",
+      "passed": true
+    },
+    {
+      "scenario": "late-cooperative-final",
+      "check": "original native payer signatures, BP++ proof and debit transition verified",
+      "passed": true
+    },
+    {
+      "scenario": "late-cooperative-final",
+      "check": "replayed native lock rejected",
+      "passed": true
+    },
+    {
+      "scenario": "late-cooperative-final",
+      "check": "participant close during pending payment retains original release and preparation horizons",
+      "passed": true
+    },
+    {
+      "scenario": "late-cooperative-final",
+      "check": "repeated close cannot restart response window",
+      "passed": true
+    },
+    {
+      "scenario": "late-cooperative-final",
+      "check": "payout before response deadline rejected",
+      "passed": true
+    },
+    {
+      "scenario": "late-cooperative-final",
+      "check": "pending claim rejected",
+      "passed": true
+    },
+    {
+      "scenario": "late-cooperative-final",
+      "check": "truncated release suffix rejected",
+      "passed": true
+    },
+    {
+      "scenario": "late-cooperative-final",
+      "check": "invalid release signature rejected",
+      "passed": true
+    },
+    {
+      "scenario": "late-cooperative-final",
+      "check": "validly signed wrong terminal credit rejected",
+      "passed": true
+    },
+    {
+      "scenario": "late-cooperative-final",
+      "check": "edge-2 replay cannot transfer twice",
+      "passed": true
+    },
+    {
+      "scenario": "late-cooperative-final",
+      "check": "edge-2 cached native suffix recovered from EVM and verified upstream",
+      "passed": true
+    },
+    {
+      "scenario": "late-cooperative-final",
+      "check": "edge-1 replay cannot transfer twice",
+      "passed": true
+    },
+    {
+      "scenario": "late-cooperative-final",
+      "check": "edge-1 cached native suffix recovered from EVM and verified upstream",
+      "passed": true
+    },
+    {
+      "scenario": "late-cooperative-final",
+      "check": "WITHHELD_NATIVE_CASH",
+      "passed": true
+    },
+    {
+      "scenario": "late-cooperative-final",
+      "check": "late unilateral evidence rejected before expiry cleanup",
+      "passed": true
+    },
+    {
+      "scenario": "late-cooperative-final",
+      "check": "expired pending reservations clear without finalizing a debit or accepting Cash",
+      "passed": true
+    },
+    {
+      "scenario": "late-cooperative-final",
+      "check": "genuine jointly signed native final admitted after payment cutoff within close response",
+      "passed": true
+    },
+    {
+      "scenario": "late-cooperative-final",
+      "check": "expired preparation rejects late Cash",
+      "passed": true
+    },
+    {
+      "scenario": "late-cooperative-final",
+      "check": "wrong closing opening rejected",
+      "passed": true
+    },
+    {
+      "scenario": "late-cooperative-final",
+      "check": "relay cannot submit user opening",
+      "passed": true
+    },
+    {
+      "scenario": "late-cooperative-final",
+      "check": "same version claim cannot replace first opening",
+      "passed": true
+    },
+    {
+      "scenario": "late-cooperative-final",
+      "check": "early version-zero claim does not block later finalized version-one claim",
+      "passed": true
+    },
+    {
+      "scenario": "late-cooperative-final",
+      "check": "fresh native session initiated after close rejected",
+      "passed": true
+    },
+    {
+      "scenario": "late-cooperative-final",
+      "check": "post-close rejection cannot allocate another attempt or change finalized version",
+      "passed": true
+    },
+    {
+      "scenario": "late-cooperative-final",
+      "check": "retired channel cannot pay twice",
+      "passed": true
+    },
+    {
+      "scenario": "late-cooperative-final",
+      "check": "actual EVM payouts conserve every funded wei and select the highest finalized debit version",
+      "passed": true
+    },
+    {
+      "scenario": "late-cooperative-final",
+      "check": "participant payouts match intended value flow and honest forwarding relays lose no collateral",
+      "passed": true
+    },
+    {
+      "scenario": "receive-then-spend-close",
+      "check": "four bilaterally activated channels escrow exactly 1020 wei",
+      "passed": true
+    },
+    {
+      "scenario": "receive-then-spend-close",
+      "check": "funded native one-relay payment credits main payer 127 to 130 at unchanged debit version zero",
+      "passed": true
+    },
+    {
+      "scenario": "receive-then-spend-close",
+      "check": "original native payer signatures, BP++ proof and debit transition verified",
+      "passed": true
+    },
+    {
+      "scenario": "receive-then-spend-close",
+      "check": "replayed native lock rejected",
+      "passed": true
+    },
+    {
+      "scenario": "receive-then-spend-close",
+      "check": "participant close during pending payment retains original release and preparation horizons",
+      "passed": true
+    },
+    {
+      "scenario": "receive-then-spend-close",
+      "check": "repeated close cannot restart response window",
+      "passed": true
+    },
+    {
+      "scenario": "receive-then-spend-close",
+      "check": "payout before response deadline rejected",
+      "passed": true
+    },
+    {
+      "scenario": "receive-then-spend-close",
+      "check": "pending claim rejected",
+      "passed": true
+    },
+    {
+      "scenario": "receive-then-spend-close",
+      "check": "truncated release suffix rejected",
+      "passed": true
+    },
+    {
+      "scenario": "receive-then-spend-close",
+      "check": "invalid release signature rejected",
+      "passed": true
+    },
+    {
+      "scenario": "receive-then-spend-close",
+      "check": "validly signed wrong terminal credit rejected",
+      "passed": true
+    },
+    {
+      "scenario": "receive-then-spend-close",
+      "check": "edge-2 replay cannot transfer twice",
+      "passed": true
+    },
+    {
+      "scenario": "receive-then-spend-close",
+      "check": "edge-2 cached native suffix recovered from EVM and verified upstream",
+      "passed": true
+    },
+    {
+      "scenario": "receive-then-spend-close",
+      "check": "edge-1 replay cannot transfer twice",
+      "passed": true
+    },
+    {
+      "scenario": "receive-then-spend-close",
+      "check": "edge-1 cached native suffix recovered from EVM and verified upstream",
+      "passed": true
+    },
+    {
+      "scenario": "receive-then-spend-close",
+      "check": "cooperative final after unilateral evidence cannot debit twice",
+      "passed": true
+    },
+    {
+      "scenario": "receive-then-spend-close",
+      "check": "duplicate Cash cannot credit twice",
+      "passed": true
+    },
+    {
+      "scenario": "receive-then-spend-close",
+      "check": "withheld payer final signature recovered via EVM; complete native Cash evidence returned",
+      "passed": true
+    },
+    {
+      "scenario": "receive-then-spend-close",
+      "check": "complete original native payment accepts recovered evidence and reaches conserved balances",
+      "passed": true
+    },
+    {
+      "scenario": "receive-then-spend-close",
+      "check": "old signed version cannot replace finalized debit",
+      "passed": true
+    },
+    {
+      "scenario": "receive-then-spend-close",
+      "check": "wrong closing opening rejected",
+      "passed": true
+    },
+    {
+      "scenario": "receive-then-spend-close",
+      "check": "relay cannot submit user opening",
+      "passed": true
+    },
+    {
+      "scenario": "receive-then-spend-close",
+      "check": "same version claim cannot replace first opening",
+      "passed": true
+    },
+    {
+      "scenario": "receive-then-spend-close",
+      "check": "fresh native session initiated after close rejected",
+      "passed": true
+    },
+    {
+      "scenario": "receive-then-spend-close",
+      "check": "post-close rejection cannot allocate another attempt or change finalized version",
+      "passed": true
+    },
+    {
+      "scenario": "receive-then-spend-close",
+      "check": "retired channel cannot pay twice",
+      "passed": true
+    },
+    {
+      "scenario": "receive-then-spend-close",
+      "check": "actual EVM payouts conserve every funded wei and select the highest finalized debit version",
+      "passed": true
+    },
+    {
+      "scenario": "receive-then-spend-close",
+      "check": "participant payouts match intended value flow and honest forwarding relays lose no collateral",
+      "passed": true
+    },
+    {
+      "scenario": "expired-downstream-honest-upstream-recovery",
+      "check": "four bilaterally activated channels escrow exactly 1020 wei",
+      "passed": true
+    },
+    {
+      "scenario": "expired-downstream-honest-upstream-recovery",
+      "check": "original native payer signatures, BP++ proof and debit transition verified",
+      "passed": true
+    },
+    {
+      "scenario": "expired-downstream-honest-upstream-recovery",
+      "check": "replayed native lock rejected",
+      "passed": true
+    },
+    {
+      "scenario": "expired-downstream-honest-upstream-recovery",
+      "check": "participant close during pending payment retains original release and preparation horizons",
+      "passed": true
+    },
+    {
+      "scenario": "expired-downstream-honest-upstream-recovery",
+      "check": "repeated close cannot restart response window",
+      "passed": true
+    },
+    {
+      "scenario": "expired-downstream-honest-upstream-recovery",
+      "check": "payout before response deadline rejected",
+      "passed": true
+    },
+    {
+      "scenario": "expired-downstream-honest-upstream-recovery",
+      "check": "pending claim rejected",
+      "passed": true
+    },
+    {
+      "scenario": "expired-downstream-honest-upstream-recovery",
+      "check": "expired downstream edge rejects otherwise valid suffix",
+      "passed": true
+    },
+    {
+      "scenario": "expired-downstream-honest-upstream-recovery",
+      "check": "colluding downstream relays supply native suffix without downstream settlement",
+      "passed": true
+    },
+    {
+      "scenario": "expired-downstream-honest-upstream-recovery",
+      "check": "edge-1 replay cannot transfer twice",
+      "passed": true
+    },
+    {
+      "scenario": "expired-downstream-honest-upstream-recovery",
+      "check": "edge-1 cached native suffix recovered from EVM and verified upstream",
+      "passed": true
+    },
+    {
+      "scenario": "expired-downstream-honest-upstream-recovery",
+      "check": "cooperative final after unilateral evidence cannot debit twice",
+      "passed": true
+    },
+    {
+      "scenario": "expired-downstream-honest-upstream-recovery",
+      "check": "duplicate Cash cannot credit twice",
+      "passed": true
+    },
+    {
+      "scenario": "expired-downstream-honest-upstream-recovery",
+      "check": "withheld payer final signature recovered via EVM; complete native Cash evidence returned",
+      "passed": true
+    },
+    {
+      "scenario": "expired-downstream-honest-upstream-recovery",
+      "check": "complete original native payment accepts recovered evidence and reaches conserved balances",
+      "passed": true
+    },
+    {
+      "scenario": "expired-downstream-honest-upstream-recovery",
+      "check": "honest first relay recovers payer funds despite expired downstream edge and timely valid prefix evidence",
+      "passed": true
+    },
+    {
+      "scenario": "expired-downstream-honest-upstream-recovery",
+      "check": "old signed version cannot replace finalized debit",
+      "passed": true
+    },
+    {
+      "scenario": "expired-downstream-honest-upstream-recovery",
+      "check": "wrong closing opening rejected",
+      "passed": true
+    },
+    {
+      "scenario": "expired-downstream-honest-upstream-recovery",
+      "check": "relay cannot submit user opening",
+      "passed": true
+    },
+    {
+      "scenario": "expired-downstream-honest-upstream-recovery",
+      "check": "same version claim cannot replace first opening",
+      "passed": true
+    },
+    {
+      "scenario": "expired-downstream-honest-upstream-recovery",
+      "check": "fresh native session initiated after close rejected",
+      "passed": true
+    },
+    {
+      "scenario": "expired-downstream-honest-upstream-recovery",
+      "check": "post-close rejection cannot allocate another attempt or change finalized version",
+      "passed": true
+    },
+    {
+      "scenario": "expired-downstream-honest-upstream-recovery",
+      "check": "retired channel cannot pay twice",
+      "passed": true
+    },
+    {
+      "scenario": "expired-downstream-honest-upstream-recovery",
+      "check": "actual EVM payouts conserve every funded wei and select the highest finalized debit version",
+      "passed": true
+    },
+    {
+      "scenario": "expired-downstream-honest-upstream-recovery",
+      "check": "participant payouts match intended value flow and honest forwarding relays lose no collateral",
+      "passed": true
+    }
+  ]
+}

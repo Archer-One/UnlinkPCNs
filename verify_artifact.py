@@ -199,6 +199,9 @@ def main():
     require("evaluation/gas/verify_gas.py" in entries,
             "Required evaluation/gas/verify_gas.py is absent from the root manifest.")
     gas = run_json_verifier(evaluation / "gas/verify_gas.py", evaluation / "gas")
+    recovery_path = "evaluation/recovery_20261201/verify_recovery.py"
+    require(recovery_path in entries, "Required composed-recovery verifier is absent from the root manifest.")
+    recovery = run_json_verifier(ROOT / recovery_path, ROOT)
     summary = load_json(evaluation / "summary.json")
     provenance = load_json(evaluation / "provenance.json")
     figures = verify_figure_metrics(evaluation, summary)
@@ -217,6 +220,7 @@ def main():
         "root_manifest_files_verified": len(entries),
         "evaluation_verification": nested,
         "gas_verification": gas,
+        "composed_recovery_verification": recovery,
         "coverage": provenance["coverage"],
         "raw_sha256": raw_hash,
         "historical_source_matches": source_matches,

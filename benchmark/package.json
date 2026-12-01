@@ -12,7 +12,9 @@
     "benchmark:path": "node run-even.cjs",
     "benchmark:batch": "node run-batch.cjs",
     "gas:unlink": "node receiving-gas.cjs",
-    "gas:amhl": "node gas-final-ecdsa.cjs"
+    "gas:amhl": "node gas-final-ecdsa.cjs",
+    "test:recovery": "node check-recovery-settlement.cjs",
+    "gas:recovery": "node check-recovery-settlement.cjs"
   },
   "type": "commonjs",
   "dependencies": {

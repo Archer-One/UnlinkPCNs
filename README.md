@@ -18,11 +18,11 @@ Download the repository, enter its root directory, and run the offline check:
 python3 verify_artifact.py
 ```
 
-This uses only the Python 3 standard library; Node.js, Rust, Tor and Matplotlib are unnecessary for verification. It checks the distributed file hashes, archived Tor records and statistics, historical source fingerprints, and the separate local-EVM gas records without changing the archive. The Tor log has 1,137 records, including 1,095 successful trials; 1,040 trials enter the paper's comparison and 55 partial-batch trials are excluded. See [validation scope](VALIDATION.md) for the checks and their limits. Building and running new experiments is optional and described below.
+This uses only the Python 3 standard library; Node.js, Rust, Tor and Matplotlib are unnecessary for verification. It checks the distributed file hashes, archived Tor records and statistics, historical source fingerprints, the separate historical local-EVM gas records, and the seven composed recovery/settlement executions without changing the archive. The Tor log has 1,137 records, including 1,095 successful trials; 1,040 trials enter the paper's comparison and 55 partial-batch trials are excluded. See [validation scope](VALIDATION.md) for the checks and their limits. Building and running new experiments is optional and described below.
 
 ### Paper-to-artifact map
 
-Figures 2 and 3 and Table 3 derive from the recorded [raw Tor log](evaluation/raw/tor.jsonl). [Trial records](evaluation/payments.json) map each successful payment to its original log line and identify inclusion or exclusion. The [summarizer](evaluation/summarize.py) produces the linked statistics; the [plotter](evaluation/draw.py) produces the [figure files](evaluation/figures/). Table 2 uses separate local-EVM gas logs.
+Figures 2 and 3 and Table 4 derive from the recorded [raw Tor log](evaluation/raw/tor.jsonl). [Trial records](evaluation/payments.json) map each successful payment to its original log line and identify inclusion or exclusion. The [summarizer](evaluation/summarize.py) produces the linked statistics; the [plotter](evaluation/draw.py) produces the [figure files](evaluation/figures/). Table 2 uses the historical local-EVM gas logs. Table 3 separately reports the composed recovery/settlement executions in `evaluation/recovery_20261201/`.
 
 | Paper result | Recorded quantity and aggregation | Archived output |
 | --- | --- | --- |
@@ -31,9 +31,10 @@ Figures 2 and 3 and Table 3 derive from the recorded [raw Tor log](evaluation/ra
 | Figure 3(a): path completion time | `elapsed_ms` for both schemes, mean per configuration; [summary](evaluation/summary.json) `path[].mean_completion_ms`, divided by 1,000 | [efficiency-path-compact.pdf](evaluation/figures/efficiency-path-compact.pdf) |
 | Figure 3(b): cumulative completion time | `elapsed_ms` for both schemes, sum for each complete batch; [summary](evaluation/summary.json) `batch[].total_completion_ms`, divided by 1,000 | [efficiency-batch-compact.pdf](evaluation/figures/efficiency-batch-compact.pdf) |
 | Table 2: channel lifecycle gas | Mean gas over ten channel lifecycles per scheme; [UnlinkPCN raw records](evaluation/gas/raw/gas.jsonl) and [AMHL-ECDSA raw records](evaluation/gas/raw/amhl-ecdsa-gas.jsonl) | [gas summary](evaluation/gas/summary.json), checked by [verify_gas.py](evaluation/gas/verify_gas.py) |
-| Table 3: completion-time distribution | Path means, medians and nearest-rank empirical p95; [summary](evaluation/summary.json) `path[]`, converted to seconds | [measurement-statistics.tex](evaluation/measurement-statistics.tex) |
+| Table 3: composed recovery/settlement gas | One local EVM execution per close initiator and recovery/expiry branch, three relays and four channels; [receipts](evaluation/recovery_20261201/gas.jsonl) | [gas summary](evaluation/recovery_20261201/summary.json), [paper table](evaluation/recovery_20261201/gas-table.tex), [verifier](evaluation/recovery_20261201/verify_recovery.py) |
+| Table 4: completion-time distribution | Path means, medians and nearest-rank empirical p95; [summary](evaluation/summary.json) `path[]`, converted to seconds | [measurement-statistics.tex](evaluation/measurement-statistics.tex) |
 
-The gas measurements cover the local settlement interfaces. UnlinkPCN's gas contract is receiving-only and fixes the final version at zero; these records do not measure the revised bidirectional lifecycle or provide evidence of Tor transport.
+Table 2 retains the original receiving-only, version-zero measurements. The new adjudication experiment uses native cryptographic payments and actual local-EVM transactions to test pending-payment closure and recovery. Its registration adapter publishes the target channel and route obligations, so it evaluates financial state transitions and gas rather than anonymity. Neither gas experiment provides evidence of Tor transport.
 
 ### Transport evidence and limits
 
@@ -58,7 +59,7 @@ Generated private TLS keys, Tor onion identities, dependencies and platform-spec
 
 ## Requirements for builds and new runs
 
-- Node.js 22 or later (validated with 24.14.0).
+- Node.js 22 or later (validated with 24.14.0; the composed EVM run used 24.22.3).
 - Rust 1.85.0 through rustup; a platform compiler/linker.
 - Python 3.10 or later; OpenSSL on PATH.
 - Tor installed separately and able to connect to the Tor network.
@@ -211,9 +212,26 @@ These use an in-process local Ganache chain and local test accounts; no external
 
 Open includes both funding and activation. Close includes the close request, settlement claim and payout. Total excludes deployment.
 
-These harnesses measure the implemented settlement interfaces, not identical dispute semantics or a complete route. They do not measure the manuscript's newly specified initiation/close-admission checks.
+These historical harnesses measure the implemented settlement interfaces, not identical dispute semantics or a complete route. The separate composed experiment below exercises pending-payment close and recovery.
 
 In particular, `ReceivingChannel.sol` is a receiving-only channel: it has no debits and its final version is zero. Its gas figures do not measure versioned bidirectional updates, multi-hop recovery, or the revised dispute interface. The separate component checks below do not replace these benchmark values.
+
+
+### Composed pending-payment recovery and settlement
+
+After building the native module, run from `benchmark/` with a fresh output directory:
+
+```sh
+npm run test:recovery -- ../results/recovery-check
+```
+
+`gas:recovery` is an alias for the same execution. The driver refuses to overwrite an existing transaction log. The archived run is in [evaluation/recovery_20261201/](evaluation/recovery_20261201/); its [summary](evaluation/recovery_20261201/summary.json), [receipts](evaluation/recovery_20261201/gas.jsonl) and [validation report](evaluation/recovery_20261201/validation.json) are checked offline by [verify_recovery.py](evaluation/recovery_20261201/verify_recovery.py).
+
+[RecoverySettlementHarness.sol](benchmark/RecoverySettlementHarness.sol) verifies the native payer locks, public-edge locks, reverse-release signature suffixes, jointly signed final states, BN254 balance signatures and settlement openings on EVM. Its channels hold actual local test funds. Either endpoint can initiate closure while a payment remains pending; original claim cutoffs and the first close time remain fixed. Recovery, expiry, debit-version selection and payout are exercised within the same local execution. BP++ range proofs are checked by the native signing path off-chain.
+
+The archived run passes seven scenarios and 171 explicit assertions, with 290 actual transaction receipts. Four primary cases cover user/relay close with recovery or timeout. Three additional cases cover late jointly signed final evidence and replacement of an older-version claim, a genuinely funded receipt followed by spending from the same blind balance, and upstream recovery after a downstream claim expires. The global cross-source edge-obligation reuse guard has been statically inspected but is not separately exercised by this run.
+
+This is a serial, registered-payment adjudication adapter. Registration additionally authorizes and publishes the target channel and route obligations; it does not implement anonymous on-chain registration. The driver controls Ganache time and local message delivery. It does not measure Tor recovery latency, consensus finality, real ledger-inclusion bounds, workload anonymity or production readiness. The historical Tor records and receiving-only gas results are unchanged. Gas is reported separately for successful operations, rejected transactions and deployment; scenario totals are individual executions, not statistical means.
 
 ## 6. Scope of the revised timing protocol
 

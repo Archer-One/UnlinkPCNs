@@ -1,0 +1,191 @@
+{
+  "schema": "unlinkpcn-recovery-evm-v1",
+  "generated_at": "2026-12-01T03:44:43.459Z",
+  "raw_sha256": "194d984708f6eed94128225c887773caaf719234ebb9d0fb4ad7aa84df3affd3",
+  "source_sha256": {
+    "benchmark/RecoverySettlementHarness.sol": "803b9f538f07925ca4416e334e482cc34491b0e6494c114314f6d47c53bedc3b",
+    "benchmark/check-recovery-settlement.cjs": "0caa58074c2037a4a3f3f640538c607aad42bdbf8842af24b7adddc02ef3385c",
+    "benchmark/recovery-fixture.cjs": "3cf728b3f65d4845c93fb278e885683e2c4da1007de8edc1ffe52a46e0d2bba3",
+    "benchmark/crypto.cjs": "aef7245dbc208aeb193b2988eec12b3b1d8d4f1df7bb5145b23cba697ee0a98d",
+    "benchmark/crypto-or.cjs": "5d19f63022c64fe18a2b6e4126db2b0bc14631b860d40bc10229be6f67637c91",
+    "benchmark/unlink-network.cjs": "0812ef70b153fee10a1783849766abe216dfd6d95ee64cf6f2d5b941ae737011",
+    "benchmark/schedule.cjs": "47f4d9826a14c64ab624653aa03007d2134941f35bf80ecec01dd858272dd3ca"
+  },
+  "environment": {
+    "node": "v24.22.3",
+    "solc": "0.8.30+commit.73712a01.Emscripten.clang",
+    "ganache": "7.9.2",
+    "ethers": "6.15.0",
+    "evm": "Shanghai",
+    "chain_id": 1337,
+    "optimizer_runs": 200,
+    "via_ir": true,
+    "native_binary_sha256": "3506c0c57eeac4badb371d4cd0f19d99190825ee50724e102b1ddfbbf7d17e8a",
+    "local_clock": "explicit evm_setTime; block.timestamp in seconds"
+  },
+  "scope": [
+    "Local EVM integration of the existing native BP++/BN254/ECDSA payment path with an explicit adjudication adapter; no Tor transport or network timing is measured.",
+    "Each primary scenario uses three relays, two public relay channels, two blinded user channels, one pending payment and one registered debit attempt, executed once. Independent auxiliary scenarios cover late joint evidence, funded receive-then-spend, and an expired downstream edge.",
+    "The adapter publishes the route, receiving channel and native evidence; its gas costs describe this adapter, not an anonymous deployed settlement implementation or ordinary off-chain payment cost.",
+    "BP++ proofs are verified natively off chain; private admission and network transport are outside this experiment. EVM verifies original native authorizations, release suffixes, state signatures, commitment transitions and closing openings.",
+    "Unix initiation milliseconds are carried in native epochIndex; deterministic local block times test ordering and deadlines without measuring inclusion guarantees or real network recovery latency.",
+    "Ephemeral Ganache account keys and commitment openings remain in memory; raw receipts contain public transaction logs, not private witnesses.",
+    "The global edge-obligation reuse guard has been inspected statically; cross-source reuse is not separately exercised. Dynamic replay negatives cover the same registered payment, edge, final, Cash, claim and payout."
+  ],
+  "metric": "actual receipt gasUsed",
+  "unit": "gas",
+  "samples_per_scenario": 1,
+  "deployment_excluded": true,
+  "deployment_gas": 5066127,
+  "scenarios": [
+    {
+      "id": "user-close-recovery",
+      "category": "primary",
+      "samples": 1,
+      "stage_gas": {
+        "funding": 1406968,
+        "registration": 4601276,
+        "close": 294848,
+        "edge_recovery": 3865092,
+        "payer_recovery": 2098730,
+        "synchronization": 31921,
+        "cash": 42247,
+        "claim": 1061570,
+        "payout": 274866
+      },
+      "total_successful_measurement_gas": 13677518,
+      "measurement_transactions": 26,
+      "validation_success_gas": 24537,
+      "reverted_gas": 4681056,
+      "reverted_transactions": 16
+    },
+    {
+      "id": "relay-close-recovery",
+      "category": "primary",
+      "samples": 1,
+      "stage_gas": {
+        "funding": 1406992,
+        "registration": 4601225,
+        "close": 303444,
+        "edge_recovery": 3865092,
+        "payer_recovery": 2098730,
+        "synchronization": 31921,
+        "cash": 42247,
+        "claim": 1061546,
+        "payout": 274866
+      },
+      "total_successful_measurement_gas": 13686063,
+      "measurement_transactions": 26,
+      "validation_success_gas": 26686,
+      "reverted_gas": 4681009,
+      "reverted_transactions": 16
+    },
+    {
+      "id": "user-close-timeout",
+      "category": "primary",
+      "samples": 1,
+      "stage_gas": {
+        "funding": 1406992,
+        "registration": 4601129,
+        "close": 294836,
+        "expiry": 141479,
+        "claim": 1061546,
+        "payout": 274856
+      },
+      "total_successful_measurement_gas": 7780838,
+      "measurement_transactions": 25,
+      "validation_success_gas": 24537,
+      "reverted_gas": 1581231,
+      "reverted_transactions": 8
+    },
+    {
+      "id": "relay-close-timeout",
+      "category": "primary",
+      "samples": 1,
+      "stage_gas": {
+        "funding": 1406968,
+        "registration": 4601301,
+        "close": 303432,
+        "expiry": 141479,
+        "claim": 1061570,
+        "payout": 274856
+      },
+      "total_successful_measurement_gas": 7789606,
+      "measurement_transactions": 25,
+      "validation_success_gas": 26686,
+      "reverted_gas": 1581207,
+      "reverted_transactions": 8
+    },
+    {
+      "id": "late-cooperative-final",
+      "category": "auxiliary",
+      "samples": 1,
+      "stage_gas": {
+        "funding": 1407016,
+        "registration": 4601156,
+        "close": 294848,
+        "edge_recovery": 3865058,
+        "expiry": 68625,
+        "claim": 1592313,
+        "payer_recovery": 2233524,
+        "synchronization": 33803,
+        "payout": 274866
+      },
+      "total_successful_measurement_gas": 14371209,
+      "measurement_transactions": 28,
+      "validation_success_gas": 24537,
+      "reverted_gas": 4645471,
+      "reverted_transactions": 15
+    },
+    {
+      "id": "receive-then-spend-close",
+      "category": "auxiliary",
+      "samples": 1,
+      "stage_gas": {
+        "funding": 1407016,
+        "prefix_funding": 351766,
+        "prefix_registration": 3881926,
+        "prefix_recovery": 1893020,
+        "prefix_synchronization": 31921,
+        "prefix_cash": 39896,
+        "prefix_claim": 530791,
+        "registration": 4601310,
+        "close": 303444,
+        "edge_recovery": 3865118,
+        "payer_recovery": 2098743,
+        "synchronization": 31921,
+        "cash": 42247,
+        "claim": 1061534,
+        "prefix_payout": 70515,
+        "payout": 274866
+      },
+      "total_successful_measurement_gas": 20486034,
+      "measurement_transactions": 34,
+      "validation_success_gas": 26686,
+      "reverted_gas": 4681046,
+      "reverted_transactions": 16
+    },
+    {
+      "id": "expired-downstream-honest-upstream-recovery",
+      "category": "auxiliary",
+      "samples": 1,
+      "stage_gas": {
+        "funding": 1407016,
+        "registration": 4601178,
+        "close": 303444,
+        "expiry": 36415,
+        "edge_recovery": 1982951,
+        "payer_recovery": 2098707,
+        "synchronization": 31921,
+        "cash": 42247,
+        "claim": 1061558,
+        "payout": 274866
+      },
+      "total_successful_measurement_gas": 11840303,
+      "measurement_transactions": 26,
+      "validation_success_gas": 26686,
+      "reverted_gas": 1802762,
+      "reverted_transactions": 13
+    }
+  ]
+}

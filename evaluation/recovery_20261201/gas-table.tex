@@ -1,0 +1,18 @@
+\begin{table}[!htbp]
+\centering\footnotesize
+\setlength{\tabcolsep}{1pt}
+\renewcommand{\arraystretch}{1.12}
+\caption{Gas for composed pending-payment closure: one execution per scenario, three relays and four funded channels. Deployment and validation-only transactions are excluded.}
+\label{tab:recovery-gas}
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+Close/branch & Register$^a$ & Resolve$^b$ & Settle$^c$ & Total \\
+\midrule
+User/recover & 6,008,244 & 6,037,990 & 1,631,284 & 13,677,518 \\
+Relay/recover & 6,008,217 & 6,037,990 & 1,639,856 & 13,686,063 \\
+User/expire & 6,008,121 & 141,479 & 1,631,238 & 7,780,838 \\
+Relay/expire & 6,008,269 & 141,479 & 1,639,858 & 7,789,606 \\
+\bottomrule
+\end{tabular*}
+\par\vspace{2pt}\raggedright $^a$Funding, activation and signed-lock registration. $^b$Recovery, synchronization and Cash, or expiry. $^c$Close requests, balance claims and payouts.
+\end{table}
